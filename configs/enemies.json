@@ -1,0 +1,8 @@
+{
+  "templates": {
+    "infantry_basic": { "type": "infantry", "name": "步卒", "count": 1 },
+    "cavalry_raider": { "type": "cavalry", "name": "游骑", "count": 1 },
+    "archer_basic":   { "type": "archer",   "name": "弓手", "count": 1 },
+    "spearman_guard": { "type": "spearman", "name": "长枪", "count": 1 }
+  }
+} 

@@ -1,0 +1,260 @@
+/* 根元素样式 */
+#root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+/* Logo样式 */
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+/* Logo旋转动画 */
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 减少动画效果 */
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+/* 卡片样式 */
+.card {
+  padding: 2em;
+}
+
+/* 文档链接样式 */
+.read-the-docs {
+  color: #888;
+}
+
+/* 游戏容器样式 */
+.game-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  background-color: #1a1a1a;
+  color: #fff;
+}
+
+/* 全屏模式下的游戏容器样式 */
+.game-container.fullscreen {
+  padding: 0;
+  background-color: #000;
+}
+
+/* 全屏模式下的标题样式 */
+.game-container.fullscreen h1 {
+  color: #fff;
+  margin: 20px 0;
+}
+
+/* 全屏模式下的游戏信息样式 */
+.game-container.fullscreen .game-info {
+  color: #fff;
+}
+
+/* 全屏模式下的说明样式 */
+.game-container.fullscreen .instructions {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+/* 全屏模式下的说明标题样式 */
+.game-container.fullscreen .instructions h2 {
+  color: #fff;
+}
+
+/* 全屏模式下的说明文本样式 */
+.game-container.fullscreen .instructions p {
+  color: #ddd;
+}
+
+/* 按钮组样式 */
+.button-group {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+/* 全屏按钮样式 */
+.fullscreen-button {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 10px 20px;
+  font-size: 1.2em;
+  background-color: rgba(33, 150, 243, 0.8);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  z-index: 1000;
+}
+
+/* 全屏按钮悬停效果 */
+.fullscreen-button:hover {
+  background-color: rgba(25, 118, 210, 0.9);
+}
+
+/* 标题样式 */
+h1 {
+  color: #fff;
+  margin-bottom: 20px;
+}
+
+/* 游戏信息样式 */
+.game-info {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+/* 游戏结束提示样式 */
+.game-over {
+  color: #ff0000;
+  font-weight: bold;
+  font-size: 1.2em;
+}
+
+/* 游戏画布样式 */
+.game-board {
+  background-color: #000;
+  border: 2px solid #333;
+  margin-bottom: 20px;
+  max-width: 100%;
+  height: auto;
+}
+
+/* 全屏模式下的游戏画布样式 */
+.game-board:fullscreen {
+  background-color: #000;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* 蛇身体段样式 */
+.snake-segment {
+  position: absolute;
+  background-color: #4CAF50;
+  border: 1px solid #45a049;
+  border-radius: 2px;
+}
+
+/* 食物样式 */
+.food {
+  position: absolute;
+  background-color: #ff0000;
+  border-radius: 50%;
+}
+
+/* 开始按钮样式 */
+.start-button {
+  padding: 10px 20px;
+  font-size: 1.2em;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
+
+/* 开始按钮悬停效果 */
+.start-button:hover {
+  background-color: #45a049;
+}
+
+/* 游戏说明样式 */
+.instructions {
+  background-color: rgba(255, 255, 255, 0.1);
+  padding: 20px;
+  border-radius: 5px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* 说明标题样式 */
+.instructions h2 {
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+/* 说明文本样式 */
+.instructions p {
+  margin: 5px 0;
+  color: #ddd;
+}
+
+/* 游戏设置样式 */
+.game-settings {
+  background: rgba(0, 0, 0, 0.8);
+  padding: 20px;
+  border-radius: 10px;
+  margin: 20px 0;
+  text-align: center;
+}
+
+/* 设置项样式 */
+.setting-item {
+  margin: 15px 0;
+  color: #fff;
+}
+
+/* 设置项标签样式 */
+.setting-item label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 1.1em;
+}
+
+/* 滑块样式 */
+.setting-item input[type="range"] {
+  width: 200px;
+  height: 10px;
+  -webkit-appearance: none;
+  background: #333;
+  border-radius: 5px;
+  outline: none;
+}
+
+/* Webkit浏览器的滑块样式 */
+.setting-item input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* Firefox浏览器的滑块样式 */
+.setting-item input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}

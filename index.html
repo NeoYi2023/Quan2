@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调兵遣将 - DBQJ</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- 游戏标题 -->
+        <header class="game-header">
+            <h1>调兵遣将</h1>
+            <p class="subtitle">DBQJ - 战争策略游戏</p>
+        </header>
+
+        <!-- 游戏主界面 -->
+        <main class="game-main">
+            <!-- 游戏画布 -->
+            <div class="game-canvas-container">
+                <canvas id="gameCanvas" width="800" height="600"></canvas>
+            </div>
+
+            <!-- 游戏控制面板 -->
+            <div class="game-controls">
+                <div class="control-section">
+                    <h3>兵种选择</h3>
+                    <div class="unit-buttons">
+                        <button class="unit-btn" data-unit="infantry">步兵</button>
+                        <button class="unit-btn" data-unit="cavalry">骑兵</button>
+                        <button class="unit-btn" data-unit="archer">弓箭手</button>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>战术指令</h3>
+                    <div class="tactic-buttons">
+                        <button class="tactic-btn" data-tactic="attack">攻击</button>
+                        <button class="tactic-btn" data-tactic="defend">防守</button>
+                        <button class="tactic-btn" data-tactic="retreat">撤退</button>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>游戏信息</h3>
+                    <div class="game-info">
+                        <p>回合: <span id="turn-counter">1</span></p>
+                        <p>兵力: <span id="army-strength">100</span></p>
+                        <p>士气: <span id="morale">80</span></p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 游戏状态栏 -->
+        <footer class="game-status">
+            <div class="status-item">
+                <span class="label">状态:</span>
+                <span id="game-status" class="value">准备中...</span>
+            </div>
+            <div class="status-item">
+                <span class="label">时间:</span>
+                <span id="game-time" class="value">00:00</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 游戏脚本 -->
+    <script src="scripts/game-engine.js"></script>
+    <script src="scripts/config.js"></script>
+    <script src="scripts/units.js"></script>
+    <script src="scripts/scenes.js"></script>
+    <script src="scripts/main.js"></script>
+</body>
+</html> 

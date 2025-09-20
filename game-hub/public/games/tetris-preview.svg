@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="400" height="200" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="400" height="200" fill="#f0f0f0"/>
+  
+  <!-- 游戏区域 -->
+  <rect x="100" y="50" width="200" height="100" fill="#34495e" stroke="#2c3e50" stroke-width="2"/>
+  
+  <!-- 方块 -->
+  <rect x="120" y="70" width="20" height="20" fill="#e74c3c"/>
+  <rect x="140" y="70" width="20" height="20" fill="#e74c3c"/>
+  <rect x="160" y="70" width="20" height="20" fill="#e74c3c"/>
+  <rect x="180" y="70" width="20" height="20" fill="#e74c3c"/>
+  
+  <rect x="140" y="90" width="20" height="20" fill="#3498db"/>
+  <rect x="160" y="90" width="20" height="20" fill="#3498db"/>
+  <rect x="180" y="90" width="20" height="20" fill="#3498db"/>
+  <rect x="200" y="90" width="20" height="20" fill="#3498db"/>
+  
+  <rect x="160" y="110" width="20" height="20" fill="#2ecc71"/>
+  <rect x="180" y="110" width="20" height="20" fill="#2ecc71"/>
+  <rect x="200" y="110" width="20" height="20" fill="#2ecc71"/>
+  <rect x="220" y="110" width="20" height="20" fill="#2ecc71"/>
+</svg> 

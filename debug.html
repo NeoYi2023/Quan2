@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调兵遣将 - 调试页面</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #1e3c72;
+            color: white;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .debug-section {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .error { color: #ff6b6b; }
+        .success { color: #51cf66; }
+        .warning { color: #ffd43b; }
+        .info { color: #74c0fc; }
+        
+        button {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        button:hover { background: #357abd; }
+        
+        .log {
+            background: #000;
+            color: #0f0;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>调兵遣将 - 调试页面</h1>
+    
+    <div class="debug-section">
+        <h2>🔍 问题诊断</h2>
+        <p>如果您看到空白页面，请点击下方按钮进行诊断：</p>
+        <button onclick="diagnoseProblems()">开始诊断</button>
+        <button onclick="testScriptLoading()">测试脚本加载</button>
+        <button onclick="showFilePaths()">显示文件路径</button>
+        <button onclick="clearLog()">清空日志</button>
+    </div>
+    
+    <div class="debug-section">
+        <h2>📋 诊断结果</h2>
+        <div id="diagnosis-log" class="log">等待诊断...</div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>🚀 解决方案</h2>
+        <div id="solutions"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>📁 文件检查</h2>
+        <div id="file-check"></div>
+    </div>
+
+    <script>
+        let logContent = '';
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}\n`;
+            logContent += logEntry;
+            
+            const logDiv = document.getElementById('diagnosis-log');
+            logDiv.textContent = logContent;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            
+            console.log(message);
+        }
+        
+        function diagnoseProblems() {
+            log('开始诊断问题...', 'info');
+            
+            // 检查基本环境
+            log('检查浏览器环境...', 'info');
+            log(`浏览器: ${navigator.userAgent}`, 'info');
+            log(`页面URL: ${window.location.href}`, 'info');
+            log(`协议: ${window.location.protocol}`, 'info');
+            
+            // 检查文件协议问题
+            if (window.location.protocol === 'file:') {
+                log('⚠️ 检测到file://协议 - 这可能导致JavaScript加载失败', 'warning');
+                log('原因: 浏览器安全策略阻止本地文件加载其他本地文件', 'error');
+            } else {
+                log('✓ 使用HTTP协议，JavaScript应该能正常加载', 'success');
+            }
+            
+            // 检查脚本文件
+            testScriptLoading();
+            
+            // 检查DOM元素
+            log('检查DOM元素...', 'info');
+            const gameContainer = document.getElementById('game-container');
+            if (gameContainer) {
+                log('✓ 找到game-container元素', 'success');
+            } else {
+                log('✗ 未找到game-container元素', 'error');
+            }
+            
+            // 检查Canvas
+            const canvas = document.getElementById('gameCanvas');
+            if (canvas) {
+                log('✓ 找到gameCanvas元素', 'success');
+                try {
+                    const ctx = canvas.getContext('2d');
+                    if (ctx) {
+                        log('✓ Canvas 2D上下文创建成功', 'success');
+                    } else {
+                        log('✗ Canvas 2D上下文创建失败', 'error');
+                    }
+                } catch (e) {
+                    log(`✗ Canvas错误: ${e.message}`, 'error');
+                }
+            } else {
+                log('✗ 未找到gameCanvas元素', 'error');
+            }
+            
+            log('诊断完成！', 'info');
+            showSolutions();
+        }
+        
+        function testScriptLoading() {
+            log('测试脚本文件加载...', 'info');
+            
+            const scripts = [
+                'scripts/game-engine.js',
+                'scripts/units.js', 
+                'scripts/scenes.js',
+                'scripts/main.js'
+            ];
+            
+            scripts.forEach(scriptPath => {
+                const script = document.createElement('script');
+                script.src = scriptPath;
+                script.onload = () => log(`✓ ${scriptPath} 加载成功`, 'success');
+                script.onerror = () => log(`✗ ${scriptPath} 加载失败`, 'error');
+                document.head.appendChild(script);
+            });
+            
+            // 延迟检查全局变量
+            setTimeout(() => {
+                log('检查全局变量...', 'info');
+                
+                if (typeof GameEngine !== 'undefined') {
+                    log('✓ GameEngine类已定义', 'success');
+                } else {
+                    log('✗ GameEngine类未定义', 'error');
+                }
+                
+                if (typeof Unit !== 'undefined') {
+                    log('✓ Unit类已定义', 'success');
+                } else {
+                    log('✗ Unit类未定义', 'error');
+                }
+                
+                if (typeof Scene !== 'undefined') {
+                    log('✓ Scene类已定义', 'success');
+                } else {
+                    log('✗ Scene类未定义', 'error');
+                }
+            }, 2000);
+        }
+        
+        function showFilePaths() {
+            log('显示文件路径信息...', 'info');
+            
+            const currentPath = window.location.pathname;
+            const currentDir = currentPath.substring(0, currentPath.lastIndexOf('/'));
+            
+            log(`当前页面路径: ${currentPath}`, 'info');
+            log(`当前目录: ${currentDir}`, 'info');
+            log(`完整URL: ${window.location.href}`, 'info');
+            
+            // 检查相对路径
+            const relativePaths = [
+                './scripts/game-engine.js',
+                './styles/main.css',
+                './index.html'
+            ];
+            
+            log('检查相对路径...', 'info');
+            relativePaths.forEach(path => {
+                log(`相对路径: ${path}`, 'info');
+            });
+        }
+        
+        function showSolutions() {
+            const solutionsDiv = document.getElementById('solutions');
+            
+            let solutions = '';
+            
+            if (window.location.protocol === 'file:') {
+                solutions += `
+                    <h3>🔧 主要问题: 文件协议限制</h3>
+                    <p>您正在使用 <code>file://</code> 协议打开页面，这会导致JavaScript无法加载。</p>
+                    
+                    <h4>解决方案:</h4>
+                    <ol>
+                        <li><strong>使用本地服务器（推荐）:</strong>
+                            <ul>
+                                <li>访问: <a href="http://localhost:8000" target="_blank">http://localhost:8000</a></li>
+                                <li>或者: <a href="http://127.0.0.1:8000" target="_blank">http://127.0.0.1:8000</a></li>
+                            </ul>
+                        </li>
+                        <li><strong>手动启动服务器:</strong>
+                            <code>npx http-server -p 8000 --cors</code>
+                        </li>
+                        <li><strong>使用Live Server扩展:</strong> 如果您使用VS Code，安装Live Server扩展</li>
+                    </ol>
+                `;
+            }
+            
+            solutions += `
+                <h3>📋 其他检查项:</h3>
+                <ul>
+                    <li>确保所有脚本文件存在于正确位置</li>
+                    <li>检查浏览器控制台是否有错误信息</li>
+                    <li>尝试使用不同的浏览器</li>
+                    <li>确保文件编码为UTF-8</li>
+                </ul>
+                
+                <h3>🚀 快速测试:</h3>
+                <p>如果服务器访问正常，请尝试:</p>
+                <ul>
+                    <li><a href="test.html" target="_blank">打开测试页面</a></li>
+                    <li><a href="index.html" target="_blank">重新打开主游戏页面</a></li>
+                </ul>
+            `;
+            
+            solutionsDiv.innerHTML = solutions;
+        }
+        
+        function clearLog() {
+            logContent = '';
+            document.getElementById('diagnosis-log').textContent = '日志已清空';
+        }
+        
+        // 页面加载完成后自动诊断
+        window.addEventListener('load', function() {
+            log('调试页面加载完成', 'success');
+            log('请点击"开始诊断"按钮进行问题诊断', 'info');
+            
+            // 自动检查文件协议问题
+            if (window.location.protocol === 'file:') {
+                log('⚠️ 检测到file://协议，这可能是问题的根源', 'warning');
+                showSolutions();
+            }
+        });
+        
+        // 检查文件是否存在
+        function checkFileExists(url) {
+            return new Promise((resolve) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('HEAD', url, false);
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState === 4) {
+                        resolve(xhr.status === 200);
+                    }
+                };
+                xhr.send();
+            });
+        }
+        
+        // 页面加载完成后检查文件
+        setTimeout(() => {
+            log('检查关键文件...', 'info');
+            
+            const files = [
+                'scripts/game-engine.js',
+                'scripts/units.js',
+                'scripts/scenes.js', 
+                'scripts/main.js',
+                'styles/main.css'
+            ];
+            
+            const fileCheckDiv = document.getElementById('file-check');
+            let fileStatus = '<h3>文件状态检查:</h3>';
+            
+            files.forEach(file => {
+                const exists = checkFileExists(file);
+                if (exists) {
+                    fileStatus += `<p>✓ ${file} - 存在</p>`;
+                } else {
+                    fileStatus += `<p>✗ ${file} - 不存在或无法访问</p>`;
+                }
+            });
+            
+            fileCheckDiv.innerHTML = fileStatus;
+        }, 1000);
+    </script>
+</body>
+</html> 

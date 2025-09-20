@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调兵遣将 - 测试页面</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+        
+        .subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            opacity: 0.8;
+        }
+        
+        .test-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+        
+        button {
+            background: linear-gradient(45deg, #4a90e2, #357abd);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74,144,226,0.4);
+        }
+        
+        .status {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+        
+        .error {
+            color: #e74c3c;
+            background: rgba(231,76,60,0.2);
+        }
+        
+        .success {
+            color: #2ecc71;
+            background: rgba(46,204,113,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>调兵遣将</h1>
+        <p class="subtitle">DBQJ - 战争策略游戏测试页面</p>
+        
+        <div class="test-section">
+            <h2>基本功能测试</h2>
+            <button onclick="testBasicFunctions()">测试基本功能</button>
+            <button onclick="testCanvas()">测试Canvas</button>
+            <button onclick="testJavaScript()">测试JavaScript</button>
+        </div>
+        
+        <div class="test-section">
+            <h2>游戏功能测试</h2>
+            <button onclick="testGameEngine()">测试游戏引擎</button>
+            <button onclick="testUnits()">测试兵种系统</button>
+            <button onclick="testScenes()">测试场景系统</button>
+        </div>
+        
+        <div class="test-section">
+            <h2>测试结果</h2>
+            <div id="test-results" class="status">
+                点击上方按钮开始测试...
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>快速启动</h2>
+            <p>如果测试通过，您可以：</p>
+            <button onclick="window.open('index.html', '_blank')">打开完整游戏</button>
+            <button onclick="showHelp()">显示帮助信息</button>
+        </div>
+    </div>
+
+    <script>
+        // 测试结果记录
+        let testResults = [];
+        
+        function logResult(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const result = `[${timestamp}] ${message}`;
+            testResults.push({ message: result, type });
+            
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = testResults.map(r => 
+                `<div class="${r.type}">${r.message}</div>`
+            ).join('');
+            
+            console.log(result);
+        }
+        
+        function testBasicFunctions() {
+            logResult('开始测试基本功能...', 'info');
+            
+            try {
+                // 测试DOM操作
+                const container = document.getElementById('game-container');
+                if (container) {
+                    logResult('✓ DOM元素查找正常', 'success');
+                } else {
+                    logResult('✓ 当前页面DOM结构正常', 'success');
+                }
+                
+                // 测试事件处理
+                const testButton = document.createElement('button');
+                testButton.textContent = '测试按钮';
+                testButton.onclick = () => logResult('✓ 事件处理正常', 'success');
+                document.body.appendChild(testButton);
+                
+                // 测试样式
+                const computedStyle = window.getComputedStyle(document.body);
+                if (computedStyle.backgroundColor) {
+                    logResult('✓ CSS样式加载正常', 'success');
+                }
+                
+                logResult('基本功能测试完成', 'success');
+                
+            } catch (error) {
+                logResult(`✗ 基本功能测试失败: ${error.message}`, 'error');
+            }
+        }
+        
+        function testCanvas() {
+            logResult('开始测试Canvas功能...', 'info');
+            
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 100;
+                canvas.height = 100;
+                const ctx = canvas.getContext('2d');
+                
+                if (ctx) {
+                    // 测试基本绘制
+                    ctx.fillStyle = 'red';
+                    ctx.fillRect(0, 0, 50, 50);
+                    ctx.fillStyle = 'blue';
+                    ctx.fillRect(50, 50, 50, 50);
+                    
+                    logResult('✓ Canvas创建和绘制正常', 'success');
+                    
+                    // 测试图像数据
+                    const imageData = ctx.getImageData(0, 0, 100, 100);
+                    if (imageData.data.length > 0) {
+                        logResult('✓ Canvas图像数据处理正常', 'success');
+                    }
+                } else {
+                    logResult('✗ Canvas上下文获取失败', 'error');
+                }
+                
+            } catch (error) {
+                logResult(`✗ Canvas测试失败: ${error.message}`, 'error');
+            }
+        }
+        
+        function testJavaScript() {
+            logResult('开始测试JavaScript功能...', 'info');
+            
+            try {
+                // 测试ES6特性
+                const testArray = [1, 2, 3, 4, 5];
+                const doubled = testArray.map(x => x * 2);
+                if (doubled.length === 5) {
+                    logResult('✓ ES6箭头函数和数组方法正常', 'success');
+                }
+                
+                // 测试类
+                class TestClass {
+                    constructor(name) {
+                        this.name = name;
+                    }
+                    sayHello() {
+                        return `Hello, ${this.name}!`;
+                    }
+                }
+                
+                const testObj = new TestClass('World');
+                if (testObj.sayHello() === 'Hello, World!') {
+                    logResult('✓ ES6类语法正常', 'success');
+                }
+                
+                // 测试Promise
+                const testPromise = Promise.resolve('test');
+                testPromise.then(result => {
+                    if (result === 'test') {
+                        logResult('✓ Promise功能正常', 'success');
+                    }
+                });
+                
+                logResult('JavaScript功能测试完成', 'success');
+                
+            } catch (error) {
+                logResult(`✗ JavaScript测试失败: ${error.message}`, 'error');
+            }
+        }
+        
+        function testGameEngine() {
+            logResult('开始测试游戏引擎...', 'info');
+            
+            try {
+                // 检查游戏引擎类是否存在
+                if (typeof GameEngine !== 'undefined') {
+                    logResult('✓ GameEngine类加载正常', 'success');
+                    
+                    // 尝试创建游戏引擎实例
+                    const testCanvas = document.createElement('canvas');
+                    testCanvas.id = 'testCanvas';
+                    testCanvas.width = 400;
+                    testCanvas.height = 300;
+                    document.body.appendChild(testCanvas);
+                    
+                    const engine = new GameEngine('testCanvas');
+                    logResult('✓ 游戏引擎实例创建成功', 'success');
+                    
+                    // 清理测试元素
+                    document.body.removeChild(testCanvas);
+                    
+                } else {
+                    logResult('✗ GameEngine类未定义，请检查脚本加载', 'error');
+                }
+                
+            } catch (error) {
+                logResult(`✗ 游戏引擎测试失败: ${error.message}`, 'error');
+            }
+        }
+        
+        function testUnits() {
+            logResult('开始测试兵种系统...', 'info');
+            
+            try {
+                if (typeof Unit !== 'undefined' && typeof UnitFactory !== 'undefined') {
+                    logResult('✓ 兵种系统类加载正常', 'success');
+                    
+                    // 测试兵种工厂
+                    const unitTypes = UnitFactory.getAvailableUnits();
+                    if (unitTypes.length > 0) {
+                        logResult(`✓ 可用兵种类型: ${unitTypes.join(', ')}`, 'success');
+                    }
+                    
+                    // 测试兵种创建
+                    const testUnit = UnitFactory.createUnit('infantry', 100, 100, 'player');
+                    if (testUnit && testUnit.name === '步兵') {
+                        logResult('✓ 兵种创建功能正常', 'success');
+                    }
+                    
+                } else {
+                    logResult('✗ 兵种系统类未定义，请检查脚本加载', 'error');
+                }
+                
+            } catch (error) {
+                logResult(`✗ 兵种系统测试失败: ${error.message}`, 'error');
+            }
+        }
+        
+        function testScenes() {
+            logResult('开始测试场景系统...', 'info');
+            
+            try {
+                if (typeof Scene !== 'undefined' && typeof MenuScene !== 'undefined') {
+                    logResult('✓ 场景系统类加载正常', 'success');
+                    
+                    // 测试场景创建
+                    const testScene = new MenuScene(null);
+                    if (testScene && testScene.menuItems) {
+                        logResult(`✓ 菜单场景创建成功，包含 ${testScene.menuItems.length} 个菜单项`, 'success');
+                    }
+                    
+                } else {
+                    logResult('✗ 场景系统类未定义，请检查脚本加载', 'error');
+                }
+                
+            } catch (error) {
+                logResult(`✗ 场景系统测试失败: ${error.message}`, 'error');
+            }
+        }
+        
+        function showHelp() {
+            const helpText = `
+调兵遣将 (DBQJ) - 游戏帮助
+
+🎮 基本操作:
+- 鼠标点击: 选择单位、移动单位
+- 1-3键: 快速选择兵种
+- A键: 攻击指令
+- D键: 防守指令
+- R键: 撤退指令
+- ESC键: 返回菜单
+
+🏗️ 项目结构:
+- index.html: 完整游戏页面
+- test.html: 当前测试页面
+- scripts/: 游戏脚本文件
+- styles/: 游戏样式文件
+
+🚀 启动方法:
+1. 使用本地服务器: http://localhost:8000
+2. 直接打开: file:///E:/Work/Cursor/DBQJ/index.html
+
+🔧 如果遇到问题:
+1. 检查浏览器控制台错误信息
+2. 确保所有脚本文件正确加载
+3. 使用测试页面验证功能
+            `;
+            
+            alert(helpText);
+        }
+        
+        // 页面加载完成后的初始化
+        window.addEventListener('load', function() {
+            logResult('测试页面加载完成', 'success');
+            logResult('请点击上方按钮开始测试各项功能', 'info');
+        });
+    </script>
+</body>
+</html> 

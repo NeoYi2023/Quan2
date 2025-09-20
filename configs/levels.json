@@ -1,0 +1,38 @@
+{
+  "levels": [
+    {
+      "id": "level_001",
+      "name": "序章·初阵",
+      "mapId": "plain_day",
+      "player": {
+        "units": [
+          { "type": "infantry", "x": 100, "y": 500 },
+          { "type": "cavalry",  "x": 180, "y": 520 },
+          { "type": "archer",   "x": 260, "y": 500 }
+        ]
+      },
+      "enemies": [
+        { "type": "infantry", "x": 600, "y": 120 },
+        { "type": "cavalry",  "x": 680, "y": 140 },
+        { "type": "archer",   "x": 760, "y": 120 }
+      ]
+    },
+    {
+      "id": "level_002",
+      "name": "平原·交锋",
+      "mapId": "plain_day",
+      "player": {
+        "units": [
+          { "type": "infantry",  "x": 120, "y": 520 },
+          { "type": "spearman",  "x": 200, "y": 520 },
+          { "type": "archer",    "x": 280, "y": 520 }
+        ]
+      },
+      "enemies": [
+        { "type": "infantry", "x": 620, "y": 140 },
+        { "type": "infantry", "x": 700, "y": 140 },
+        { "type": "cavalry",  "x": 740, "y": 120 }
+      ]
+    }
+  ]
+} 

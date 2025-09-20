@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="400" height="200" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="400" height="200" fill="#f0f0f0"/>
+  
+  <!-- 蛇身 -->
+  <rect x="100" y="80" width="20" height="20" fill="#2ecc71"/>
+  <rect x="120" y="80" width="20" height="20" fill="#27ae60"/>
+  <rect x="140" y="80" width="20" height="20" fill="#27ae60"/>
+  <rect x="160" y="80" width="20" height="20" fill="#27ae60"/>
+  <rect x="180" y="80" width="20" height="20" fill="#27ae60"/>
+  
+  <!-- 蛇头 -->
+  <rect x="200" y="80" width="20" height="20" fill="#27ae60"/>
+  <circle cx="210" cy="85" r="3" fill="white"/>
+  
+  <!-- 食物 -->
+  <circle cx="250" cy="90" r="8" fill="#e74c3c"/>
+</svg> 
