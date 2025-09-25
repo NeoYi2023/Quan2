@@ -7,7 +7,10 @@
     "start": "python -m http.server 8000",
     "dev": "python -m http.server 8000",
     "build": "echo '构建完成'",
-    "test": "echo '测试完成'"
+    "test": "echo '测试完成'",
+    "cfg:make-xlsx": "node tools/csv-to-xlsx.js Quan3/configs/example-data.csv Quan3/configs/example-data.xlsx Data",
+    "cfg:split": "node tools/split-configs.js Quan3/configs/example-data.csv Quan3/configs/split",
+    "cfg:merge": "node tools/merge-configs.js Quan3/configs/split Quan3/configs/merged-data.csv"
   },
   "keywords": [
     "game",
@@ -27,7 +30,9 @@
     "url": "https://github.com/your-username/dbqj-game/issues"
   },
   "homepage": "https://github.com/your-username/dbqj-game#readme",
-  "devDependencies": {},
+  "devDependencies": {
+    "xlsx": "^0.18.5"
+  },
   "dependencies": {},
   "engines": {
     "node": ">=14.0.0"

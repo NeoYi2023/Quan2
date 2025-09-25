@@ -99,6 +99,17 @@ node tools\excel-to-json.js
 3. 运行 `node tools\config-converter.js to-json` 更新JSON文件
 4. 游戏自动读取更新后的配置
 
+## 📦 统一 Excel/CSV（单 Sheet）方案（简要）
+
+- 样例文件：`../../configs/example-data.csv` 与 `../../configs/example-data.xlsx`
+- 单 Sheet 固定列：`table,id,field,value,lang,version,meta`
+- 文本多语言：同一 `table+id+field`，分两行填 `zh`、`en`
+- 生成 Excel 模板（从 CSV）：
+```bash
+npm run cfg:make-xlsx
+```
+> 构建期会引入强校验与阻断，Schema 允许新增字段，不允许重命名/删除既有 `table/id/field`。
+
 ### 快速测试
 ```bash
 # 一键生成Excel

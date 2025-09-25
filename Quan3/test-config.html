@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>配置测试</title>
+</head>
+<body>
+    <h1>配置加载测试</h1>
+    <div id="result"></div>
+    
+    <script>
+        async function testConfig() {
+            try {
+                const res = await fetch('./configs/example-data.csv');
+                if (!res.ok) {
+                    document.getElementById('result').innerHTML = 'CSV 文件不存在';
+                    return;
+                }
+                const csvText = await res.text();
+                
+                // 解析 CSV
+                const lines = csvText.split('\n').filter(line => line.trim());
+                const headers = lines[0].split(',');
+                const rows = [];
+                
+                for (let i = 1; i < lines.length; i++) {
+                    const values = lines[i].split(',');
+                    const row = {};
+                    headers.forEach((header, index) => {
+                        row[header] = values[index] || '';
+                    });
+                    rows.push(row);
+                }
+                
+                // 解析配置
+                const textByKey = new Map();
+                const locMap = new Map();
+                
+                for (const r of rows) {
+                    const table = r.table;
+                    const id = r.id;
+                    const field = r.field;
+                    const value = r.value;
+                    const lang = r.lang;
+                    
+                    if (table === 'Texts') {
+                        if (field === 'value' && (lang === 'zh' || !lang)) {
+                            const keyRow = rows.find(rr => rr.table === 'Texts' && rr.id === id && rr.field === 'key');
+                            const key = keyRow ? keyRow.value : id;
+                            textByKey.set(key, value);
+                        }
+                    } else if (table === 'Locations') {
+                        if (!locMap.has(id)) locMap.set(id, { id });
+                        locMap.get(id)[field] = value;
+                    }
+                }
+                
+                // 组装地点
+                const locations = [];
+                for (const [, raw] of locMap) {
+                    const nameKey = raw.nameKey || raw.name || '';
+                    const loc = {
+                        id: raw.id || raw.id,
+                        name: textByKey.get(nameKey) || nameKey || '未命名',
+                        x: Number(raw.x || 0),
+                        y: Number(raw.y || 0),
+                        type: String(raw.type || 'Village'),
+                        relation: String(raw.relation || 'Neutral'),
+                    };
+                    locations.push(loc);
+                }
+                
+                document.getElementById('result').innerHTML = 
+                    '<h2>解析结果：</h2>' +
+                    '<pre>' + JSON.stringify(locations, null, 2) + '</pre>';
+                    
+            } catch (e) {
+                document.getElementById('result').innerHTML = '错误: ' + e.message;
+            }
+        }
+        
+        testConfig();
+    </script>
+</body>
+</html>

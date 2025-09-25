@@ -53,3 +53,40 @@ DBQJ/
 ## 许可证
 
 MIT License 
+
+## 文档索引
+
+- 配置数据工作流（根文档）：`docs/快速开始.md`
+- DBQJ 子项目说明：`DBQJ/README.md`
+- 工具说明（根目录）：`tools/README.md`
+- 数据字典 v1.0：`docs/数据字典_v1.md`
+
+## 命令速查表
+
+```bash
+# 生成/更新 Excel 模板（从 CSV 同步生成 configs/example-data.xlsx）
+npm run cfg:make-xlsx
+```
+
+提示：后续会补充导入/导出/校验相关命令（如 cfg:import / cfg:export / cfg:report）。
+
+## 配置数据（Excel/CSV）工作流（简要）
+
+- 示例数据：`Quan3/configs/example-data.csv`
+- Excel 模板：`Quan3/configs/example-data.xlsx`
+- **按表拆分的 Excel**：`Quan3/configs/split/` 目录（8个文件）
+- 单 Sheet 固定列：`table,id,field,value,lang,version,meta`
+- 命令：
+  - 生成单 Sheet Excel 模板（从 CSV）：
+    ```bash
+    npm run cfg:make-xlsx
+    ```
+  - 按表拆分 Excel 文件：
+    ```bash
+    npm run cfg:split
+    ```
+  - 合并拆分文件回 CSV：
+    ```bash
+    npm run cfg:merge
+    ```
+  - 说明：构建期将进行强校验与阻断（后续命令将补充导入/校验）。

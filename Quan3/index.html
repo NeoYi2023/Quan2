@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quan3 - 基础原型</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="title">Quan3 原型</div>
+        <div class="right">
+          <span id="fps">FPS: --</span>
+          <button id="toggle">暂停</button>
+        </div>
+      </header>
+      <main class="main">
+        <canvas id="game" width="960" height="540" aria-label="游戏画布"></canvas>
+        <div id="popup" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+          <div class="popup-inner">
+            <div id="popup-title" class="popup-title">地点交互</div>
+            <div id="popup-content" class="popup-content">--</div>
+            <div class="popup-actions">
+              <button id="popup-close">关闭 (Esc)</button>
+              <button id="popup-action-capture">占领 (C)</button>
+              <button id="popup-action-sack">洗劫 (S)</button>
+              <button id="popup-action-destroy">摧毁 (D)</button>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer class="footer">© Quan3</footer>
+    </div>
+
+    <script src="./main.js"></script>
+  </body>
+  </html>
+
+

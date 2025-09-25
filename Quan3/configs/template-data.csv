@@ -1,0 +1,66 @@
+table,id,field,value,lang,version,meta
+# Texts 示例（将 # 行删除或复制为正式内容）
+Texts,example.key,key,example.key,zh,1,
+Texts,example.key,value,示例文本,zh,1,
+Texts,example.key,value,Example Text,en,1,
+
+# Locations 示例
+Locations,example_location,nameKey,example.location,,1,
+Locations,example_location,type,Village,,1,
+Locations,example_location,x,0,,1,
+Locations,example_location,y,0,,1,
+Locations,example_location,relation,Neutral,,1,
+Locations,example_location,owner,None,,1,
+Locations,example_location,autoCapture,false,,1,
+Locations,example_location,dropTableId,example_drop,,1,
+Locations,example_location,destroyable,true,,1,
+Locations,example_location,explored,false,,1,
+
+# Production 示例
+Production,example_prod,locationId,example_location,,1,
+Production,example_prod,resource,Wood,,1,
+Production,example_prod,perMinute,1,,1,
+Production,example_prod,maxStorage,100,,1,
+Production,example_prod,activeWhenOwned,true,,1,
+
+# Patrols 示例
+Patrols,example_patrol,locationId,example_location,,1,
+Patrols,example_patrol,unitId,example_unit,,1,
+Patrols,example_patrol,count,1,,1,
+Patrols,example_patrol,maxAlive,1,,1,
+Patrols,example_patrol,spawnCdSec,120,,1,
+Patrols,example_patrol,spawnRadius,6,,1,
+Patrols,example_patrol,aggroRadius,5,,1,
+Patrols,example_patrol,leashRadius,12,,1,
+
+# RecruitShop 示例
+RecruitShop,example_shop,locationId,example_location,,1,
+RecruitShop,example_shop,unitId,example_unit,,1,
+RecruitShop,example_shop,priceGold,50,,1,
+RecruitShop,example_shop,priceWood,0,,1,
+RecruitShop,example_shop,repRequired,10,,1,
+RecruitShop,example_shop,stock,3,,1,
+RecruitShop,example_shop,maxPerWeek,5,,1,
+
+# Reputation 示例
+Reputation,example_rep,locationId,example_location,,1,
+Reputation,example_rep,repForKill,1,,1,
+Reputation,example_rep,repDecayPerDay,0,,1,
+Reputation,example_rep,maxRep,100,,1,
+
+# Drops 示例
+Drops,example_drop_item,tableId,example_drop,,1,
+Drops,example_drop_item,itemId,gold,,1,
+Drops,example_drop_item,weight,100,,1,
+Drops,example_drop_item,min,10,,1,
+Drops,example_drop_item,max,20,,1,
+Drops,example_drop_item,sackMul,1,,1,
+Drops,example_drop_item,destroyMul,2,,1,
+
+# Units 示例
+Units,example_unit,nameKey,unit.example,,1,
+Units,example_unit,hp,50,,1,
+Units,example_unit,attack,10,,1,
+Units,example_unit,speed,1.0,,1,
+Units,example_unit,size,1,,1,
+
