@@ -1,4 +1,5 @@
 @echo off
+chcp 65001 > nul
 echo 正在生成单 Sheet Excel 模板...
 echo.
 
@@ -17,7 +18,10 @@ echo 执行: npm run cfg:make-xlsx
 npm run cfg:make-xlsx
 
 echo.
+echo ========================================
 echo 生成完成！
 echo 输出文件: Quan3\configs\example-data.xlsx
+echo ========================================
 echo.
-pause
+echo 窗口将在10秒后自动关闭，或按任意键立即关闭...
+timeout /t 10

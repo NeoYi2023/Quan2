@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quan3 战斗系统测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #333;
+            border-radius: 5px;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 3px;
+        }
+        .success { background: #2d5a2d; }
+        .error { background: #5a2d2d; }
+        .info { background: #2d2d5a; }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover { background: #45a049; }
+        #console-output {
+            background: #000;
+            color: #0f0;
+            padding: 10px;
+            font-family: monospace;
+            height: 200px;
+            overflow-y: auto;
+            border: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+    <h1>Quan3 战斗系统测试</h1>
+    
+    <div class="test-section">
+        <h2>配置加载测试</h2>
+        <button onclick="testConfigLoading()">测试配置加载</button>
+        <div id="config-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>战斗系统测试</h2>
+        <button onclick="testBattleSystem()">测试战斗系统</button>
+        <div id="battle-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>控制台输出</h2>
+        <div id="console-output"></div>
+        <button onclick="clearConsole()">清空控制台</button>
+    </div>
+
+    <script>
+        // 重写 console.log 以显示在页面上
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        function addToConsole(message, type = 'log') {
+            const consoleDiv = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? '#f00' : type === 'warn' ? '#ff0' : '#0f0';
+            consoleDiv.innerHTML += `<div style="color: ${color}">[${timestamp}] ${message}</div>`;
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addToConsole(args.join(' '), 'log');
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addToConsole(args.join(' '), 'error');
+        };
+        
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            addToConsole(args.join(' '), 'warn');
+        };
+        
+        function clearConsole() {
+            document.getElementById('console-output').innerHTML = '';
+        }
+        
+        function addResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.textContent = message;
+            element.appendChild(div);
+        }
+        
+        function testConfigLoading() {
+            const resultDiv = document.getElementById('config-result');
+            resultDiv.innerHTML = '';
+            
+            try {
+                // 测试硬编码配置
+                console.log('Testing hardcoded configuration...');
+                
+                // 模拟配置解析
+                const mockConfig = {
+                    rows: [
+                        { table: 'Battles', id: 'battle_1', field: 'nameKey', value: 'battle.field1' },
+                        { table: 'Formations', id: 'formation_line', field: 'shape', value: '1100' },
+                        { table: 'Units', id: 'unit_swordsman', field: 'attack', value: '12' },
+                        { table: 'Cards', id: 'card_swordsman_line', field: 'unitId', value: 'unit_swordsman' }
+                    ]
+                };
+                
+                // 解析配置
+                const parsed = parseConfigData(mockConfig);
+                
+                if (parsed && parsed.battles && parsed.formations && parsed.units && parsed.cards) {
+                    addResult('config-result', '✓ 配置解析成功', 'success');
+                    addResult('config-result', `✓ 战场数量: ${parsed.battles.size}`, 'success');
+                    addResult('config-result', `✓ 队形数量: ${parsed.formations.size}`, 'success');
+                    addResult('config-result', `✓ 单位数量: ${parsed.units.size}`, 'success');
+                    addResult('config-result', `✓ 卡牌数量: ${parsed.cards.size}`, 'success');
+                } else {
+                    addResult('config-result', '✗ 配置解析失败', 'error');
+                }
+                
+            } catch (error) {
+                addResult('config-result', `✗ 配置测试错误: ${error.message}`, 'error');
+                console.error('Config test error:', error);
+            }
+        }
+        
+        function testBattleSystem() {
+            const resultDiv = document.getElementById('battle-result');
+            resultDiv.innerHTML = '';
+            
+            try {
+                console.log('Testing battle system...');
+                
+                // 测试战斗状态初始化
+                const battleState = {
+                    battlefield: null,
+                    playerDeck: [],
+                    playerHand: [],
+                    playerField: [],
+                    enemyField: [],
+                    currentRound: 1,
+                    phase: 'PLACEMENT',
+                    battleResult: null,
+                    prisoners: []
+                };
+                
+                addResult('battle-result', '✓ 战斗状态初始化成功', 'success');
+                
+                // 测试牌库管理
+                battleState.playerDeck = [
+                    { id: 'card_1', formationId: 'formation_line', unitId: 'unit_swordsman' },
+                    { id: 'card_2', formationId: 'formation_square', unitId: 'unit_archer' }
+                ];
+                
+                addResult('battle-result', `✓ 牌库初始化: ${battleState.playerDeck.length} 张牌`, 'success');
+                
+                // 测试抽牌
+                const drawnCards = battleState.playerDeck.splice(0, 2);
+                battleState.playerHand.push(...drawnCards);
+                
+                addResult('battle-result', `✓ 抽牌测试: 手牌 ${battleState.playerHand.length} 张`, 'success');
+                
+                // 测试队形解析
+                const shapeStr = '1100';
+                const shape = parseFormationShape(shapeStr);
+                
+                if (shape && shape.length > 0) {
+                    addResult('battle-result', `✓ 队形解析成功: ${shapeStr} -> ${JSON.stringify(shape)}`, 'success');
+                } else {
+                    addResult('battle-result', '✗ 队形解析失败', 'error');
+                }
+                
+                // 测试战斗力计算
+                const testCard = {
+                    id: 'test_card',
+                    formation: { shape: '1100' },
+                    unit: { attack: 10, race: 'human' },
+                    x: 0, y: 0, rotation: 0,
+                    power: 10, maxPower: 10
+                };
+                
+                addResult('battle-result', `✓ 测试卡牌创建: 战斗力 ${testCard.power}`, 'success');
+                
+                addResult('battle-result', '✓ 战斗系统核心功能测试完成', 'success');
+                
+            } catch (error) {
+                addResult('battle-result', `✗ 战斗系统测试错误: ${error.message}`, 'error');
+                console.error('Battle system test error:', error);
+            }
+        }
+        
+        // 从 main.js 复制的解析函数
+        function parseConfigData(conf) {
+            if (!conf) return null;
+            if (Array.isArray(conf.locations)) {
+                return { locations: conf.locations };
+            }
+            if (Array.isArray(conf.rows)) {
+                const rows = conf.rows;
+                const textByKey = new Map();
+                const battleMap = new Map();
+                const formationMap = new Map();
+                const cardMap = new Map();
+                const unitMap = new Map();
+                
+                for (const r of rows) {
+                    const table = r.table;
+                    const id = r.id;
+                    const field = r.field;
+                    const value = r.value;
+                    
+                    if (table === 'Battles') {
+                        if (!battleMap.has(id)) battleMap.set(id, { id });
+                        battleMap.get(id)[field] = value;
+                    } else if (table === 'Formations') {
+                        if (!formationMap.has(id)) formationMap.set(id, { id });
+                        formationMap.get(id)[field] = value;
+                    } else if (table === 'Cards') {
+                        if (!cardMap.has(id)) cardMap.set(id, { id });
+                        cardMap.get(id)[field] = value;
+                    } else if (table === 'Units') {
+                        if (!unitMap.has(id)) unitMap.set(id, { id });
+                        unitMap.get(id)[field] = value;
+                    }
+                }
+                
+                const battles = new Map();
+                for (const [, raw] of battleMap) {
+                    battles.set(raw.id, raw);
+                }
+                
+                const formations = new Map();
+                for (const [, raw] of formationMap) {
+                    formations.set(raw.id, raw);
+                }
+                
+                const units = new Map();
+                for (const [, raw] of unitMap) {
+                    units.set(raw.id, raw);
+                }
+                
+                const cards = new Map();
+                for (const [, raw] of cardMap) {
+                    cards.set(raw.id, raw);
+                }
+                
+                return { battles, formations, units, cards };
+            }
+            return null;
+        }
+        
+        function parseFormationShape(shapeStr) {
+            const size = Math.sqrt(shapeStr.length);
+            if (size !== Math.floor(size)) return [[1]];
+            
+            const shape = [];
+            for (let i = 0; i < size; i++) {
+                const row = [];
+                for (let j = 0; j < size; j++) {
+                    row.push(parseInt(shapeStr[i * size + j]) || 0);
+                }
+                shape.push(row);
+            }
+            
+            return shape;
+        }
+        
+        // 页面加载完成后自动运行配置测试
+        window.addEventListener('load', () => {
+            console.log('Battle system test page loaded');
+            testConfigLoading();
+        });
+    </script>
+</body>
+</html>

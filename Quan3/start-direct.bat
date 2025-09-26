@@ -1,27 +1,32 @@
 @echo off
-echo 启动 Quan3 游戏（无需服务器）...
+chcp 65001 >nul
+echo Starting Quan3 Game Test...
 echo.
-echo 正在打开游戏页面...
+echo Please open in browser: index.html
+echo Press F12 to open developer tools and check console output
 echo.
-echo 功能说明:
-echo - 右上角显示主角坐标和相机信息
-echo - 地图上应该显示: 清泉村(600,600), 柳溪村(1800,1200), 黑石城堡(2400,500)
-echo - 点击地图移动主角，坐标会实时更新
-echo - 使用滚轮缩放地图
-echo - 按空格键切换战斗模式
-echo - 按 F12 打开开发者工具查看控制台输出
+echo Features:
+echo - Top-right corner shows player coordinates and camera info
+echo - Player world coordinates: absolute position on map
+echo - Player screen coordinates: relative position on screen
+echo - Camera position: current view center
+echo - Zoom level: current map zoom multiplier
+echo - Click map to move player, coordinates update in real-time
+echo - Use mouse wheel to zoom map
+echo - Press Space to switch to battle mode
+echo - Press F12 to open developer tools and check console output
 echo.
 
-REM 打开测试页面验证配置
+REM Open test page to verify configuration
 start "" "test-config-direct.html"
 
-REM 等待2秒后打开游戏
+REM Wait 2 seconds then open game
 timeout /t 2 /nobreak >nul
 start "" "index.html"
 
-echo 游戏已启动！
-echo 1. 首先打开了配置测试页面，验证配置解析是否正确
-echo 2. 然后打开了游戏页面
-echo 3. 如果地图上没有显示村庄，请按 F12 查看控制台输出
-echo 4. 预期看到: 清泉村(600,600), 柳溪村(1800,1200), 黑石城堡(2400,500)
+echo Game started!
+echo 1. First opened configuration test page to verify parsing
+echo 2. Then opened game page
+echo 3. If villages don't appear on map, press F12 to check console
+echo 4. Expected to see: Village1(600,600), Village2(1800,1200), Castle1(2400,500)
 pause

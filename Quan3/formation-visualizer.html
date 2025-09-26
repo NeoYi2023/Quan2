@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>队形字符串可视化工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .formation-grid {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px;
+            border: 1px solid #333;
+            border-radius: 5px;
+            background: #2a2a2a;
+        }
+        .grid {
+            display: grid;
+            gap: 2px;
+            margin: 10px 0;
+        }
+        .grid-2x2 {
+            grid-template-columns: repeat(2, 30px);
+            grid-template-rows: repeat(2, 30px);
+        }
+        .grid-3x3 {
+            grid-template-columns: repeat(3, 30px);
+            grid-template-rows: repeat(3, 30px);
+        }
+        .cell {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #555;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .cell.filled {
+            background: #4CAF50;
+            color: #000;
+        }
+        .cell.empty {
+            background: #333;
+            color: #666;
+        }
+        .formation-info {
+            text-align: center;
+            margin: 10px 0;
+        }
+        .formation-name {
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        .formation-string {
+            font-family: monospace;
+            background: #000;
+            padding: 5px;
+            border-radius: 3px;
+            margin: 5px 0;
+        }
+        .controls {
+            margin: 20px 0;
+            padding: 20px;
+            background: #2a2a2a;
+            border-radius: 5px;
+        }
+        input[type="text"] {
+            padding: 10px;
+            font-family: monospace;
+            background: #000;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 3px;
+            width: 200px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .predefined-formations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .rotation-demo {
+            margin: 20px 0;
+        }
+        .rotation-step {
+            display: inline-block;
+            margin: 10px;
+            vertical-align: top;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔷 队形字符串可视化工具</h1>
+        
+        <div class="controls">
+            <h3>自定义队形字符串</h3>
+            <input type="text" id="customShape" placeholder="输入队形字符串，如: 1100" value="1100">
+            <button onclick="visualizeCustom()">可视化</button>
+            <button onclick="clearCustom()">清空</button>
+            <div id="customResult"></div>
+        </div>
+
+        <h2>📋 预定义队形</h2>
+        <div class="predefined-formations">
+            <!-- 2×2 队形 -->
+            <div class="formation-grid">
+                <div class="formation-info">
+                    <div class="formation-name">直线阵 (2×2)</div>
+                    <div class="formation-string">1100</div>
+                </div>
+                <div class="grid grid-2x2" id="line-2x2"></div>
+            </div>
+
+            <div class="formation-grid">
+                <div class="formation-info">
+                    <div class="formation-name">方阵 (2×2)</div>
+                    <div class="formation-string">1111</div>
+                </div>
+                <div class="grid grid-2x2" id="square-2x2"></div>
+            </div>
+
+            <div class="formation-grid">
+                <div class="formation-info">
+                    <div class="formation-name">角落阵 (2×2)</div>
+                    <div class="formation-string">1101</div>
+                </div>
+                <div class="grid grid-2x2" id="corner-2x2"></div>
+            </div>
+
+            <div class="formation-grid">
+                <div class="formation-info">
+                    <div class="formation-name">单点阵 (2×2)</div>
+                    <div class="formation-string">1000</div>
+                </div>
+                <div class="grid grid-2x2" id="dot-2x2"></div>
+            </div>
+
+            <!-- 3×3 队形 -->
+            <div class="formation-grid">
+                <div class="formation-info">
+                    <div class="formation-name">直线阵 (3×3)</div>
+                    <div class="formation-string">111000000</div>
+                </div>
+                <div class="grid grid-3x3" id="line-3x3"></div>
+            </div>
+
+            <div class="formation-grid">
+                <div class="formation-info">
+                    <div class="formation-name">方阵 (3×3)</div>
+                    <div class="formation-string">110110000</div>
+                </div>
+                <div class="grid grid-3x3" id="square-3x3"></div>
+            </div>
+
+            <div class="formation-grid">
+                <div class="formation-info">
+                    <div class="formation-name">T型阵</div>
+                    <div class="formation-string">010111000</div>
+                </div>
+                <div class="grid grid-3x3" id="t-shape"></div>
+            </div>
+
+            <div class="formation-grid">
+                <div class="formation-info">
+                    <div class="formation-name">L型阵</div>
+                    <div class="formation-string">100110000</div>
+                </div>
+                <div class="grid grid-3x3" id="l-shape"></div>
+            </div>
+
+            <div class="formation-grid">
+                <div class="formation-info">
+                    <div class="formation-name">反L型阵</div>
+                    <div class="formation-string">001110000</div>
+                </div>
+                <div class="grid grid-3x3" id="l-reverse"></div>
+            </div>
+
+            <div class="formation-grid">
+                <div class="formation-info">
+                    <div class="formation-name">S型阵</div>
+                    <div class="formation-string">011110000</div>
+                </div>
+                <div class="grid grid-3x3" id="s-shape"></div>
+            </div>
+
+            <div class="formation-grid">
+                <div class="formation-info">
+                    <div class="formation-name">Z型阵</div>
+                    <div class="formation-string">110011000</div>
+                </div>
+                <div class="grid grid-3x3" id="z-shape"></div>
+            </div>
+
+            <div class="formation-grid">
+                <div class="formation-info">
+                    <div class="formation-name">十字阵</div>
+                    <div class="formation-string">010111010</div>
+                </div>
+                <div class="grid grid-3x3" id="cross"></div>
+            </div>
+
+            <div class="formation-grid">
+                <div class="formation-info">
+                    <div class="formation-name">对角线阵</div>
+                    <div class="formation-string">100010001</div>
+                </div>
+                <div class="grid grid-3x3" id="diagonal"></div>
+            </div>
+        </div>
+
+        <h2>🔄 旋转演示</h2>
+        <div class="rotation-demo">
+            <h3>T型阵旋转 (0°, 90°, 180°, 270°)</h3>
+            <div class="rotation-step">
+                <div class="formation-info">
+                    <div class="formation-name">0°</div>
+                    <div class="formation-string">010111000</div>
+                </div>
+                <div class="grid grid-3x3" id="t-0"></div>
+            </div>
+            <div class="rotation-step">
+                <div class="formation-info">
+                    <div class="formation-name">90°</div>
+                    <div class="formation-string">010110010</div>
+                </div>
+                <div class="grid grid-3x3" id="t-90"></div>
+            </div>
+            <div class="rotation-step">
+                <div class="formation-info">
+                    <div class="formation-name">180°</div>
+                    <div class="formation-string">000111010</div>
+                </div>
+                <div class="grid grid-3x3" id="t-180"></div>
+            </div>
+            <div class="rotation-step">
+                <div class="formation-info">
+                    <div class="formation-name">270°</div>
+                    <div class="formation-string">010011010</div>
+                </div>
+                <div class="grid grid-3x3" id="t-270"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 预定义队形数据
+        const formations = {
+            'line-2x2': '1100',
+            'square-2x2': '1111',
+            'corner-2x2': '1101',
+            'dot-2x2': '1000',
+            'line-3x3': '111000000',
+            'square-3x3': '110110000',
+            't-shape': '010111000',
+            'l-shape': '100110000',
+            'l-reverse': '001110000',
+            's-shape': '011110000',
+            'z-shape': '110011000',
+            'cross': '010111010',
+            'diagonal': '100010001',
+            't-0': '010111000',
+            't-90': '010110010',
+            't-180': '000111010',
+            't-270': '010011010'
+        };
+
+        // 渲染队形
+        function renderFormation(containerId, shapeString) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            container.innerHTML = '';
+            
+            const size = Math.sqrt(shapeString.length);
+            const is2x2 = size === 2;
+            const is3x3 = size === 3;
+            
+            if (!is2x2 && !is3x3) {
+                container.innerHTML = '<div style="color: #f00;">无效的队形字符串</div>';
+                return;
+            }
+
+            for (let i = 0; i < shapeString.length; i++) {
+                const cell = document.createElement('div');
+                const value = shapeString[i];
+                
+                if (value === '1') {
+                    cell.className = 'cell filled';
+                    cell.textContent = '1';
+                } else {
+                    cell.className = 'cell empty';
+                    cell.textContent = '0';
+                }
+                
+                container.appendChild(cell);
+            }
+        }
+
+        // 可视化自定义队形
+        function visualizeCustom() {
+            const shapeString = document.getElementById('customShape').value.trim();
+            const resultDiv = document.getElementById('customResult');
+            
+            if (!shapeString) {
+                resultDiv.innerHTML = '<div style="color: #f00;">请输入队形字符串</div>';
+                return;
+            }
+
+            const size = Math.sqrt(shapeString.length);
+            if (size !== Math.floor(size) || size < 2 || size > 4) {
+                resultDiv.innerHTML = '<div style="color: #f00;">队形字符串长度必须是完全平方数 (4, 9, 16)</div>';
+                return;
+            }
+
+            resultDiv.innerHTML = `
+                <div class="formation-grid">
+                    <div class="formation-info">
+                        <div class="formation-name">自定义队形 (${size}×${size})</div>
+                        <div class="formation-string">${shapeString}</div>
+                    </div>
+                    <div class="grid grid-${size}x${size}" id="customGrid"></div>
+                </div>
+            `;
+
+            renderFormation('customGrid', shapeString);
+        }
+
+        // 清空自定义结果
+        function clearCustom() {
+            document.getElementById('customResult').innerHTML = '';
+            document.getElementById('customShape').value = '';
+        }
+
+        // 页面加载时渲染所有预定义队形
+        window.addEventListener('load', () => {
+            Object.keys(formations).forEach(key => {
+                renderFormation(key, formations[key]);
+            });
+        });
+
+        // 回车键触发可视化
+        document.getElementById('customShape').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                visualizeCustom();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地点坐标独立测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .location-info {
+            background: #2a2a2a;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .coordinate {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .name {
+            color: #FFC107;
+            font-weight: bold;
+        }
+        .type {
+            color: #2196F3;
+        }
+        .error {
+            color: #F44336;
+            font-weight: bold;
+        }
+        .success {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 地点坐标独立测试</h1>
+    <div id="results"></div>
+
+    <script>
+        // 硬编码配置数据（直接从main.js复制）
+        const hardcodedConfig = {
+            rows: [
+                // Texts 表
+                { table: 'Texts', id: 'ui.startButton', field: 'key', value: 'ui.startButton', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'ui.startButton', field: 'value', value: '开始游戏', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'ui.startButton', field: 'value', value: 'Start Game', lang: 'en', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.village1', field: 'key', value: 'location.village1', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.village1', field: 'value', value: '清泉村', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.village1', field: 'value', value: 'Springwell Village', lang: 'en', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.village2', field: 'key', value: 'location.village2', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.village2', field: 'value', value: '柳溪村', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.village2', field: 'value', value: 'Willow Creek', lang: 'en', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.castle1', field: 'key', value: 'location.castle1', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.castle1', field: 'value', value: '黑石城堡', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.castle1', field: 'value', value: 'Blackstone Castle', lang: 'en', version: '1', meta: '' },
+                
+                // 新增地点文本
+                { table: 'Texts', id: 'location.village3', field: 'key', value: 'location.village3', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.village3', field: 'value', value: '石桥村', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.village3', field: 'value', value: 'Stonebridge Village', lang: 'en', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.village4', field: 'key', value: 'location.village4', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.village4', field: 'value', value: '绿谷村', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.village4', field: 'value', value: 'Greenvalley Village', lang: 'en', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.castle2', field: 'key', value: 'location.castle2', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.castle2', field: 'value', value: '铁血城堡', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.castle2', field: 'value', value: 'Ironblood Castle', lang: 'en', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.mill1', field: 'key', value: 'location.mill1', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.mill1', field: 'value', value: '风车磨坊', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.mill1', field: 'value', value: 'Windmill', lang: 'en', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.temple1', field: 'key', value: 'location.temple1', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.temple1', field: 'value', value: '光明神殿', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.temple1', field: 'value', value: 'Temple of Light', lang: 'en', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.ruins1', field: 'key', value: 'location.ruins1', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.ruins1', field: 'value', value: '古精灵遗迹', lang: 'zh', version: '1', meta: '' },
+                { table: 'Texts', id: 'location.ruins1', field: 'value', value: 'Ancient Elven Ruins', lang: 'en', version: '1', meta: '' },
+                
+                // Locations 表
+                { table: 'Locations', id: 'village_1', field: 'nameKey', value: 'location.village1', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_1', field: 'type', value: 'Village', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_1', field: 'x', value: '600', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_1', field: 'y', value: '600', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_1', field: 'relation', value: 'Neutral', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_1', field: 'owner', value: 'None', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_1', field: 'autoCapture', value: 'true', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_1', field: 'captureDropTableId', value: 'drop_village_basic_capture', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_1', field: 'sackDropTableId', value: 'drop_village_basic_sack', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_1', field: 'destroyDropTableId', value: 'drop_village_basic_destroy', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_1', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_1', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
+                
+                { table: 'Locations', id: 'village_2', field: 'nameKey', value: 'location.village2', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_2', field: 'type', value: 'Village', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_2', field: 'x', value: '1800', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_2', field: 'y', value: '1200', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_2', field: 'relation', value: 'Neutral', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_2', field: 'owner', value: 'None', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_2', field: 'autoCapture', value: 'true', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_2', field: 'captureDropTableId', value: 'drop_village_basic_capture', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_2', field: 'sackDropTableId', value: 'drop_village_basic_sack', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_2', field: 'destroyDropTableId', value: 'drop_village_basic_destroy', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_2', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_2', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
+                
+                { table: 'Locations', id: 'castle_1', field: 'nameKey', value: 'location.castle1', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_1', field: 'type', value: 'Castle', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_1', field: 'x', value: '2400', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_1', field: 'y', value: '500', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_1', field: 'relation', value: 'Hostile', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_1', field: 'owner', value: 'None', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_1', field: 'autoCapture', value: 'false', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_1', field: 'captureDropTableId', value: 'drop_castle_basic_capture', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_1', field: 'sackDropTableId', value: 'drop_castle_basic_sack', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_1', field: 'destroyDropTableId', value: 'drop_castle_basic_destroy', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_1', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_1', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
+                
+                { table: 'Locations', id: 'village_3', field: 'nameKey', value: 'location.village3', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_3', field: 'type', value: 'Village', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_3', field: 'x', value: '3000', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_3', field: 'y', value: '800', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_3', field: 'relation', value: 'Neutral', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_3', field: 'owner', value: 'None', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_3', field: 'autoCapture', value: 'true', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_3', field: 'captureDropTableId', value: 'drop_village_basic_capture', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_3', field: 'sackDropTableId', value: 'drop_village_basic_sack', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_3', field: 'destroyDropTableId', value: 'drop_village_basic_destroy', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_3', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_3', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
+                
+                { table: 'Locations', id: 'village_4', field: 'nameKey', value: 'location.village4', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_4', field: 'type', value: 'Village', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_4', field: 'x', value: '1200', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_4', field: 'y', value: '2000', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_4', field: 'relation', value: 'Friendly', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_4', field: 'owner', value: 'Player', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_4', field: 'autoCapture', value: 'true', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_4', field: 'captureDropTableId', value: 'drop_village_basic_capture', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_4', field: 'sackDropTableId', value: 'drop_village_basic_sack', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_4', field: 'destroyDropTableId', value: 'drop_village_basic_destroy', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_4', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'village_4', field: 'explored', value: 'true', lang: '', version: '1', meta: '' },
+                
+                { table: 'Locations', id: 'castle_2', field: 'nameKey', value: 'location.castle2', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_2', field: 'type', value: 'Castle', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_2', field: 'x', value: '4000', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_2', field: 'y', value: '1500', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_2', field: 'relation', value: 'Hostile', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_2', field: 'owner', value: 'Enemy', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_2', field: 'autoCapture', value: 'false', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_2', field: 'captureDropTableId', value: 'drop_castle_basic_capture', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_2', field: 'sackDropTableId', value: 'drop_castle_basic_sack', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_2', field: 'destroyDropTableId', value: 'drop_castle_basic_destroy', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_2', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'castle_2', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
+                
+                { table: 'Locations', id: 'mill_1', field: 'nameKey', value: 'location.mill1', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'mill_1', field: 'type', value: 'Mill', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'mill_1', field: 'x', value: '800', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'mill_1', field: 'y', value: '400', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'mill_1', field: 'relation', value: 'Neutral', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'mill_1', field: 'owner', value: 'None', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'mill_1', field: 'autoCapture', value: 'true', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'mill_1', field: 'captureDropTableId', value: 'drop_mill_basic_capture', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'mill_1', field: 'sackDropTableId', value: 'drop_mill_basic_sack', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'mill_1', field: 'destroyDropTableId', value: 'drop_mill_basic_destroy', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'mill_1', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'mill_1', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
+                
+                { table: 'Locations', id: 'temple_1', field: 'nameKey', value: 'location.temple1', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'temple_1', field: 'type', value: 'Temple', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'temple_1', field: 'x', value: '2000', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'temple_1', field: 'y', value: '2500', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'temple_1', field: 'relation', value: 'Neutral', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'temple_1', field: 'owner', value: 'None', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'temple_1', field: 'autoCapture', value: 'false', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'temple_1', field: 'captureDropTableId', value: 'drop_temple_basic_capture', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'temple_1', field: 'sackDropTableId', value: 'drop_temple_basic_sack', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'temple_1', field: 'destroyDropTableId', value: 'drop_temple_basic_destroy', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'temple_1', field: 'destroyable', value: 'false', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'temple_1', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
+                
+                { table: 'Locations', id: 'ruins_1', field: 'nameKey', value: 'location.ruins1', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'ruins_1', field: 'type', value: 'Ruins', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'ruins_1', field: 'x', value: '3500', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'ruins_1', field: 'y', value: '3000', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'ruins_1', field: 'relation', value: 'Neutral', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'ruins_1', field: 'owner', value: 'None', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'ruins_1', field: 'autoCapture', value: 'true', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'ruins_1', field: 'captureDropTableId', value: 'drop_ruins_basic_capture', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'ruins_1', field: 'sackDropTableId', value: 'drop_ruins_basic_sack', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'ruins_1', field: 'destroyDropTableId', value: 'drop_ruins_basic_destroy', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'ruins_1', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
+                { table: 'Locations', id: 'ruins_1', field: 'explored', value: 'false', lang: '', version: '1', meta: '' }
+            ]
+        };
+
+        // 简化的配置解析函数
+        function parseConfigData(conf) {
+            if (!conf) return null;
+            if (Array.isArray(conf.rows)) {
+                const rows = conf.rows;
+                const textByKey = new Map();
+                const locMap = new Map();
+                
+                for (const r of rows) {
+                    const table = r.table;
+                    const id = r.id;
+                    const field = r.field;
+                    const value = r.value;
+                    const lang = r.lang;
+                    
+                    if (table === 'Texts') {
+                        if (field === 'value' && (lang === 'zh' || !lang)) {
+                            const keyRow = rows.find(rr => rr.table === 'Texts' && rr.id === id && rr.field === 'key');
+                            const key = keyRow ? keyRow.value : id;
+                            textByKey.set(key, value);
+                        }
+                    } else if (table === 'Locations') {
+                        if (!locMap.has(id)) locMap.set(id, { id });
+                        locMap.get(id)[field] = value;
+                    }
+                }
+                
+                // 组装地点
+                const locations = [];
+                for (const [, raw] of locMap) {
+                    const nameKey = raw.nameKey || raw.name || '';
+                    const loc = {
+                        id: raw.id || raw.id,
+                        name: textByKey.get(nameKey) || nameKey || '未命名',
+                        x: Number(raw.x || 0),
+                        y: Number(raw.y || 0),
+                        type: String(raw.type || 'Village'),
+                        relation: String(raw.relation || 'Neutral'),
+                        owner: String(raw.owner || 'None'),
+                        production: [],
+                        captureDropTableId: raw.captureDropTableId || '',
+                        sackDropTableId: raw.sackDropTableId || '',
+                        destroyDropTableId: raw.destroyDropTableId || '',
+                    };
+                    locations.push(loc);
+                }
+                
+                return { locations };
+            }
+            return null;
+        }
+
+        // 执行测试
+        console.log('开始独立测试地点坐标...');
+        
+        // 解析配置
+        const parsed = parseConfigData(hardcodedConfig);
+        console.log('解析后的配置:', parsed);
+        
+        if (parsed && Array.isArray(parsed.locations)) {
+            const resultsDiv = document.getElementById('results');
+            
+            resultsDiv.innerHTML = `<h2>发现 ${parsed.locations.length} 个地点：</h2>`;
+            
+            parsed.locations.forEach((loc, index) => {
+                const locationDiv = document.createElement('div');
+                locationDiv.className = 'location-info';
+                locationDiv.innerHTML = `
+                    <div class="name">${index + 1}. ${loc.name} (${loc.id})</div>
+                    <div class="coordinate">坐标: (${loc.x}, ${loc.y})</div>
+                    <div class="type">类型: ${loc.type} | 关系: ${loc.relation} | 所有者: ${loc.owner}</div>
+                `;
+                resultsDiv.appendChild(locationDiv);
+                
+                console.log(`地点 ${index + 1}: ${loc.id} - ${loc.name} - (${loc.x}, ${loc.y})`);
+            });
+            
+            // 检查坐标是否正确
+            const expectedCoordinates = [
+                { id: 'village_1', name: '清泉村', x: 600, y: 600 },
+                { id: 'village_2', name: '柳溪村', x: 1800, y: 1200 },
+                { id: 'castle_1', name: '黑石城堡', x: 2400, y: 500 },
+                { id: 'village_3', name: '石桥村', x: 3000, y: 800 },
+                { id: 'village_4', name: '绿谷村', x: 1200, y: 2000 },
+                { id: 'castle_2', name: '铁血城堡', x: 4000, y: 1500 },
+                { id: 'mill_1', name: '风车磨坊', x: 800, y: 400 },
+                { id: 'temple_1', name: '光明神殿', x: 2000, y: 2500 },
+                { id: 'ruins_1', name: '古精灵遗迹', x: 3500, y: 3000 }
+            ];
+            
+            console.log('\n=== 坐标验证 ===');
+            let allCorrect = true;
+            expectedCoordinates.forEach(expected => {
+                const actual = parsed.locations.find(loc => loc.id === expected.id);
+                if (actual) {
+                    const correct = actual.x === expected.x && actual.y === expected.y;
+                    console.log(`${expected.id}: 期望(${expected.x}, ${expected.y}) 实际(${actual.x}, ${actual.y}) ${correct ? '✅' : '❌'}`);
+                    if (!correct) allCorrect = false;
+                } else {
+                    console.log(`${expected.id}: 未找到 ❌`);
+                    allCorrect = false;
+                }
+            });
+            
+            console.log(`\n坐标验证结果: ${allCorrect ? '✅ 全部正确' : '❌ 存在问题'}`);
+            
+            if (allCorrect) {
+                resultsDiv.innerHTML += '<div class="success" style="margin-top: 20px;">✅ 所有地点坐标都正确！</div>';
+            } else {
+                resultsDiv.innerHTML += '<div class="error" style="margin-top: 20px;">❌ 发现坐标问题，请检查控制台输出</div>';
+            }
+        } else {
+            document.getElementById('results').innerHTML = '<div class="error">❌ 配置解析失败</div>';
+        }
+    </script>
+</body>
+</html>

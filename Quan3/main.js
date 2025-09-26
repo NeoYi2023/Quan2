@@ -1645,25 +1645,20 @@
 
   // 配置加载
   async function tryLoadConfigs() {
-    // 检查是否在file://协议下，如果是则跳过配置加载
+    // 检查是否在file://协议下，如果是则直接使用硬编码配置
     if (window.location.protocol === 'file:') {
-      console.log('[config] file:// 协议，尝试加载本地配置');
-      // 在 file:// 协议下，我们使用硬编码的配置数据
-      const hardcodedConfig = getHardcodedConfig();
-      const parsed = parseConfigData(hardcodedConfig);
-      if (parsed && Array.isArray(parsed.locations) && parsed.locations.length) {
-        world.locations = parsed.locations;
-        pushMessage(`已加载本地配置：地点 ${parsed.locations.length} 个`);
-        console.log('[config] 本地配置加载成功:', parsed.locations);
-        console.log('[config] 地点名称:', parsed.locations.map(loc => `${loc.id}: ${loc.name}`));
-      }
+      console.log('[config] file:// 协议，使用硬编码配置');
+      loadHardcodedConfig();
       return;
     }
     
+    // 在http://协议下，优先尝试加载CSV配置文件
     try {
+      console.log('[config] 尝试加载CSV配置文件...');
       const res = await fetch('./configs/example-data.csv');
       if (!res.ok) {
-        console.log('[config] CSV 文件不存在，使用默认配置');
+        console.log('[config] CSV 文件不存在，使用硬编码配置');
+        loadHardcodedConfig();
         return;
       }
       const csvText = await res.text();
@@ -1677,12 +1672,29 @@
         }
         world.locations = parsed.locations;
         lastParsedConfig = { dropTables: parsed.dropTables };
-        pushMessage(`已加载配置：地点 ${parsed.locations.length} 个`);
-        console.log('[config] 配置加载成功:', parsed.locations);
+        pushMessage(`已加载CSV配置：地点 ${parsed.locations.length} 个`);
+        console.log('[config] CSV配置加载成功:', parsed.locations);
         console.log('[config] 地点名称:', parsed.locations.map(loc => `${loc.id}: ${loc.name}`));
+        return;
       }
     } catch (e) {
-      console.log('[config] 配置加载失败:', e.message);
+      console.log('[config] CSV配置加载失败:', e.message);
+    }
+    
+    // 如果CSV加载失败，使用硬编码配置
+    console.log('[config] 使用硬编码配置作为备用');
+    loadHardcodedConfig();
+  }
+  
+  // 加载硬编码配置
+  function loadHardcodedConfig() {
+    const hardcodedConfig = getHardcodedConfig();
+    const parsed = parseConfigData(hardcodedConfig);
+    if (parsed && Array.isArray(parsed.locations) && parsed.locations.length) {
+      world.locations = parsed.locations;
+      pushMessage(`已加载硬编码配置：地点 ${parsed.locations.length} 个`);
+      console.log('[config] 硬编码配置加载成功:', parsed.locations);
+      console.log('[config] 地点名称:', parsed.locations.map(loc => `${loc.id}: ${loc.name}`));
     }
   }
 
@@ -1722,6 +1734,26 @@
         { table: 'Texts', id: 'skill.captureBoost', field: 'value', value: '俘虏加成', lang: 'zh', version: '1', meta: '' },
         { table: 'Texts', id: 'skill.captureBoost', field: 'value', value: 'Capture Boost', lang: 'en', version: '1', meta: '' },
         
+        // 新增地点文本
+        { table: 'Texts', id: 'location.village3', field: 'key', value: 'location.village3', lang: 'zh', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.village3', field: 'value', value: '石桥村', lang: 'zh', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.village3', field: 'value', value: 'Stonebridge Village', lang: 'en', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.village4', field: 'key', value: 'location.village4', lang: 'zh', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.village4', field: 'value', value: '绿谷村', lang: 'zh', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.village4', field: 'value', value: 'Greenvalley Village', lang: 'en', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.castle2', field: 'key', value: 'location.castle2', lang: 'zh', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.castle2', field: 'value', value: '铁血城堡', lang: 'zh', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.castle2', field: 'value', value: 'Ironblood Castle', lang: 'en', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.mill1', field: 'key', value: 'location.mill1', lang: 'zh', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.mill1', field: 'value', value: '风车磨坊', lang: 'zh', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.mill1', field: 'value', value: 'Windmill', lang: 'en', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.temple1', field: 'key', value: 'location.temple1', lang: 'zh', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.temple1', field: 'value', value: '光明神殿', lang: 'zh', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.temple1', field: 'value', value: 'Temple of Light', lang: 'en', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.ruins1', field: 'key', value: 'location.ruins1', lang: 'zh', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.ruins1', field: 'value', value: '古精灵遗迹', lang: 'zh', version: '1', meta: '' },
+        { table: 'Texts', id: 'location.ruins1', field: 'value', value: 'Ancient Elven Ruins', lang: 'en', version: '1', meta: '' },
+        
         // Locations 表
         { table: 'Locations', id: 'village_1', field: 'nameKey', value: 'location.village1', lang: '', version: '1', meta: '' },
         { table: 'Locations', id: 'village_1', field: 'type', value: 'Village', lang: '', version: '1', meta: '' },
@@ -1730,7 +1762,9 @@
         { table: 'Locations', id: 'village_1', field: 'relation', value: 'Neutral', lang: '', version: '1', meta: '' },
         { table: 'Locations', id: 'village_1', field: 'owner', value: 'None', lang: '', version: '1', meta: '' },
         { table: 'Locations', id: 'village_1', field: 'autoCapture', value: 'true', lang: '', version: '1', meta: '' },
-        { table: 'Locations', id: 'village_1', field: 'dropTableId', value: 'drop_village_basic', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_1', field: 'captureDropTableId', value: 'drop_village_basic_capture', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_1', field: 'sackDropTableId', value: 'drop_village_basic_sack', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_1', field: 'destroyDropTableId', value: 'drop_village_basic_destroy', lang: '', version: '1', meta: '' },
         { table: 'Locations', id: 'village_1', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
         { table: 'Locations', id: 'village_1', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
         
@@ -1741,7 +1775,9 @@
         { table: 'Locations', id: 'village_2', field: 'relation', value: 'Neutral', lang: '', version: '1', meta: '' },
         { table: 'Locations', id: 'village_2', field: 'owner', value: 'None', lang: '', version: '1', meta: '' },
         { table: 'Locations', id: 'village_2', field: 'autoCapture', value: 'true', lang: '', version: '1', meta: '' },
-        { table: 'Locations', id: 'village_2', field: 'dropTableId', value: 'drop_village_basic', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_2', field: 'captureDropTableId', value: 'drop_village_basic_capture', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_2', field: 'sackDropTableId', value: 'drop_village_basic_sack', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_2', field: 'destroyDropTableId', value: 'drop_village_basic_destroy', lang: '', version: '1', meta: '' },
         { table: 'Locations', id: 'village_2', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
         { table: 'Locations', id: 'village_2', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
         
@@ -1752,12 +1788,89 @@
         { table: 'Locations', id: 'castle_1', field: 'relation', value: 'Hostile', lang: '', version: '1', meta: '' },
         { table: 'Locations', id: 'castle_1', field: 'owner', value: 'None', lang: '', version: '1', meta: '' },
         { table: 'Locations', id: 'castle_1', field: 'autoCapture', value: 'false', lang: '', version: '1', meta: '' },
-        { table: 'Locations', id: 'castle_1', field: 'dropTableId', value: 'drop_castle_basic', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'castle_1', field: 'captureDropTableId', value: 'drop_castle_basic_capture', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'castle_1', field: 'sackDropTableId', value: 'drop_castle_basic_sack', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'castle_1', field: 'destroyDropTableId', value: 'drop_castle_basic_destroy', lang: '', version: '1', meta: '' },
         { table: 'Locations', id: 'castle_1', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
         { table: 'Locations', id: 'castle_1', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
         
-        // Battles 表
-        { table: 'Battles', id: 'battle_1', field: 'nameKey', value: 'battle.field1', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_3', field: 'nameKey', value: 'location.village3', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_3', field: 'type', value: 'Village', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_3', field: 'x', value: '3000', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_3', field: 'y', value: '800', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_3', field: 'relation', value: 'Neutral', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_3', field: 'owner', value: 'None', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_3', field: 'autoCapture', value: 'true', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_3', field: 'captureDropTableId', value: 'drop_village_basic_capture', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_3', field: 'sackDropTableId', value: 'drop_village_basic_sack', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_3', field: 'destroyDropTableId', value: 'drop_village_basic_destroy', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_3', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_3', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
+        
+        { table: 'Locations', id: 'village_4', field: 'nameKey', value: 'location.village4', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_4', field: 'type', value: 'Village', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_4', field: 'x', value: '1200', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_4', field: 'y', value: '2000', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_4', field: 'relation', value: 'Friendly', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_4', field: 'owner', value: 'Player', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_4', field: 'autoCapture', value: 'true', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_4', field: 'captureDropTableId', value: 'drop_village_basic_capture', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_4', field: 'sackDropTableId', value: 'drop_village_basic_sack', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_4', field: 'destroyDropTableId', value: 'drop_village_basic_destroy', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_4', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'village_4', field: 'explored', value: 'true', lang: '', version: '1', meta: '' },
+        
+        { table: 'Locations', id: 'castle_2', field: 'nameKey', value: 'location.castle2', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'castle_2', field: 'type', value: 'Castle', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'castle_2', field: 'x', value: '4000', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'castle_2', field: 'y', value: '1500', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'castle_2', field: 'relation', value: 'Hostile', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'castle_2', field: 'owner', value: 'Enemy', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'castle_2', field: 'autoCapture', value: 'false', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'castle_2', field: 'captureDropTableId', value: 'drop_castle_basic_capture', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'castle_2', field: 'sackDropTableId', value: 'drop_castle_basic_sack', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'castle_2', field: 'destroyDropTableId', value: 'drop_castle_basic_destroy', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'castle_2', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'castle_2', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
+        
+        { table: 'Locations', id: 'mill_1', field: 'nameKey', value: 'location.mill1', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'mill_1', field: 'type', value: 'Mill', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'mill_1', field: 'x', value: '800', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'mill_1', field: 'y', value: '400', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'mill_1', field: 'relation', value: 'Neutral', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'mill_1', field: 'owner', value: 'None', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'mill_1', field: 'autoCapture', value: 'true', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'mill_1', field: 'captureDropTableId', value: 'drop_mill_basic_capture', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'mill_1', field: 'sackDropTableId', value: 'drop_mill_basic_sack', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'mill_1', field: 'destroyDropTableId', value: 'drop_mill_basic_destroy', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'mill_1', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'mill_1', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
+        
+        { table: 'Locations', id: 'temple_1', field: 'nameKey', value: 'location.temple1', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'temple_1', field: 'type', value: 'Temple', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'temple_1', field: 'x', value: '2000', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'temple_1', field: 'y', value: '2500', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'temple_1', field: 'relation', value: 'Neutral', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'temple_1', field: 'owner', value: 'None', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'temple_1', field: 'autoCapture', value: 'false', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'temple_1', field: 'captureDropTableId', value: 'drop_temple_basic_capture', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'temple_1', field: 'sackDropTableId', value: 'drop_temple_basic_sack', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'temple_1', field: 'destroyDropTableId', value: 'drop_temple_basic_destroy', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'temple_1', field: 'destroyable', value: 'false', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'temple_1', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
+        
+        { table: 'Locations', id: 'ruins_1', field: 'nameKey', value: 'location.ruins1', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'ruins_1', field: 'type', value: 'Ruins', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'ruins_1', field: 'x', value: '3500', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'ruins_1', field: 'y', value: '3000', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'ruins_1', field: 'relation', value: 'Neutral', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'ruins_1', field: 'owner', value: 'None', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'ruins_1', field: 'autoCapture', value: 'true', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'ruins_1', field: 'captureDropTableId', value: 'drop_ruins_basic_capture', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'ruins_1', field: 'sackDropTableId', value: 'drop_ruins_basic_sack', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'ruins_1', field: 'destroyDropTableId', value: 'drop_ruins_basic_destroy', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'ruins_1', field: 'destroyable', value: 'true', lang: '', version: '1', meta: '' },
+        { table: 'Locations', id: 'ruins_1', field: 'explored', value: 'false', lang: '', version: '1', meta: '' },
         { table: 'Battles', id: 'battle_1', field: 'width', value: '20', lang: '', version: '1', meta: '' },
         { table: 'Battles', id: 'battle_1', field: 'height', value: '8', lang: '', version: '1', meta: '' },
         { table: 'Battles', id: 'battle_1', field: 'maxCardsPerRound', value: '3', lang: '', version: '1', meta: '' },
@@ -2106,6 +2219,10 @@
   
   // 将清除存档函数暴露到全局作用域，方便控制台调用
   window.clearSave = clearSave;
+  
+  // 暴露配置相关函数到全局作用域（用于测试）
+  window.getHardcodedConfig = getHardcodedConfig;
+  window.parseConfigData = parseConfigData;
 })();
 
 

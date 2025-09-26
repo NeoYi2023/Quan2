@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV配置加载测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .location-info {
+            background: #2a2a2a;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .coordinate {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .name {
+            color: #FFC107;
+            font-weight: bold;
+        }
+        .type {
+            color: #2196F3;
+        }
+        .error {
+            color: #F44336;
+            font-weight: bold;
+        }
+        .success {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .info {
+            color: #2196F3;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>📁 CSV配置加载测试</h1>
+    <div id="results"></div>
+
+    <script src="main.js"></script>
+    <script>
+        // 等待main.js加载完成
+        setTimeout(async () => {
+            console.log('开始测试CSV配置加载...');
+            
+            const resultsDiv = document.getElementById('results');
+            
+            try {
+                // 尝试加载CSV文件
+                console.log('尝试加载CSV文件...');
+                const res = await fetch('./configs/example-data.csv');
+                
+                if (!res.ok) {
+                    resultsDiv.innerHTML = '<div class="error">❌ CSV文件加载失败: ' + res.status + '</div>';
+                    return;
+                }
+                
+                const csvText = await res.text();
+                console.log('CSV文件内容长度:', csvText.length);
+                
+                // 检查函数是否可用
+                if (typeof parseCsvToConfig !== 'function') {
+                    resultsDiv.innerHTML = '<div class="error">❌ parseCsvToConfig 函数不可用</div>';
+                    return;
+                }
+                
+                if (typeof parseConfigData !== 'function') {
+                    resultsDiv.innerHTML = '<div class="error">❌ parseConfigData 函数不可用</div>';
+                    return;
+                }
+                
+                // 解析CSV
+                const conf = parseCsvToConfig(csvText);
+                console.log('CSV解析结果:', conf);
+                
+                // 解析配置数据
+                const parsed = parseConfigData(conf);
+                console.log('配置解析结果:', parsed);
+                
+                if (parsed && Array.isArray(parsed.locations)) {
+                    resultsDiv.innerHTML = `<div class="success">✅ CSV配置加载成功！发现 ${parsed.locations.length} 个地点</div>`;
+                    
+                    // 显示地点信息
+                    parsed.locations.forEach((loc, index) => {
+                        const locationDiv = document.createElement('div');
+                        locationDiv.className = 'location-info';
+                        locationDiv.innerHTML = `
+                            <div class="name">${index + 1}. ${loc.name} (${loc.id})</div>
+                            <div class="coordinate">坐标: (${loc.x}, ${loc.y})</div>
+                            <div class="type">类型: ${loc.type} | 关系: ${loc.relation} | 所有者: ${loc.owner || 'None'}</div>
+                        `;
+                        resultsDiv.appendChild(locationDiv);
+                        
+                        console.log(`地点 ${index + 1}: ${loc.id} - ${loc.name} - (${loc.x}, ${loc.y})`);
+                    });
+                    
+                    // 验证坐标
+                    const expectedCoordinates = [
+                        { id: 'village_1', name: '清泉村', x: 600, y: 600 },
+                        { id: 'village_2', name: '柳溪村', x: 1800, y: 1200 },
+                        { id: 'castle_1', name: '黑石城堡', x: 2400, y: 500 },
+                        { id: 'village_3', name: '石桥村', x: 3000, y: 800 },
+                        { id: 'village_4', name: '绿谷村', x: 1200, y: 2000 },
+                        { id: 'castle_2', name: '铁血城堡', x: 4000, y: 1500 },
+                        { id: 'mill_1', name: '风车磨坊', x: 800, y: 400 },
+                        { id: 'temple_1', name: '光明神殿', x: 2000, y: 2500 },
+                        { id: 'ruins_1', name: '古精灵遗迹', x: 3500, y: 3000 }
+                    ];
+                    
+                    console.log('\n=== CSV坐标验证 ===');
+                    let allCorrect = true;
+                    expectedCoordinates.forEach(expected => {
+                        const actual = parsed.locations.find(loc => loc.id === expected.id);
+                        if (actual) {
+                            const correct = actual.x === expected.x && actual.y === expected.y;
+                            console.log(`${expected.id}: 期望(${expected.x}, ${expected.y}) 实际(${actual.x}, ${actual.y}) ${correct ? '✅' : '❌'}`);
+                            if (!correct) allCorrect = false;
+                        } else {
+                            console.log(`${expected.id}: 未找到 ❌`);
+                            allCorrect = false;
+                        }
+                    });
+                    
+                    console.log(`\nCSV坐标验证结果: ${allCorrect ? '✅ 全部正确' : '❌ 存在问题'}`);
+                    
+                    if (allCorrect) {
+                        resultsDiv.innerHTML += '<div class="success" style="margin-top: 20px;">✅ 所有地点坐标都正确！CSV配置加载成功！</div>';
+                    } else {
+                        resultsDiv.innerHTML += '<div class="error" style="margin-top: 20px;">❌ 发现坐标问题，请检查控制台输出</div>';
+                    }
+                    
+                    // 显示配置来源
+                    resultsDiv.innerHTML += '<div class="info" style="margin-top: 20px;">📁 配置来源: CSV文件 (configs/example-data.csv)</div>';
+                    
+                } else {
+                    resultsDiv.innerHTML = '<div class="error">❌ CSV配置解析失败</div>';
+                }
+                
+            } catch (e) {
+                console.error('CSV加载错误:', e);
+                resultsDiv.innerHTML = '<div class="error">❌ CSV加载异常: ' + e.message + '</div>';
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
