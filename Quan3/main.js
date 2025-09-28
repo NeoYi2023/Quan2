@@ -45,7 +45,7 @@
     }
   };
 
-  const BattleState = {
+  const battleState = {
     battlefield: null,
     playerDeck: [], // 玩家牌库
     playerHand: [], // 玩家手牌
@@ -467,6 +467,8 @@
     const battlefield = battleState.battlefield;
     if (!battlefield) return;
     
+    const { width, height } = canvas;
+    
     // 计算战场在屏幕上的位置和大小
     const cellSize = 40;
     const battlefieldWidth = battlefield.width * cellSize;
@@ -530,7 +532,7 @@
 
   function renderCard(card, startX, startY, cellSize, color) {
     const formation = card.formation;
-    const shape = parseFormationShape(formation.shape);
+    const shape = getRotatedShape(formation.shape, card.rotation || 0);
     
     ctx.fillStyle = color;
     ctx.strokeStyle = '#fff';
@@ -557,6 +559,7 @@
   }
 
   function renderBattleUI() {
+    const { width, height } = canvas;
     // 绘制手牌区域
     const handY = height - 120;
     ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
@@ -860,6 +863,10 @@
 
   function getRotatedShape(shape, rotation) {
     // 获取旋转后的形状（0度、90度、180度、270度）
+    // 兼容字符串输入
+    if (typeof shape === 'string') {
+      shape = parseFormationShape(shape);
+    }
     if (rotation === 0) return shape;
     
     const rows = shape.length;
@@ -1671,7 +1678,7 @@
           console.warn('[config-validate]', errors);
         }
         world.locations = parsed.locations;
-        lastParsedConfig = { dropTables: parsed.dropTables };
+        lastParsedConfig = parsed;
         pushMessage(`已加载CSV配置：地点 ${parsed.locations.length} 个`);
         console.log('[config] CSV配置加载成功:', parsed.locations);
         console.log('[config] 地点名称:', parsed.locations.map(loc => `${loc.id}: ${loc.name}`));
@@ -1692,6 +1699,7 @@
     const parsed = parseConfigData(hardcodedConfig);
     if (parsed && Array.isArray(parsed.locations) && parsed.locations.length) {
       world.locations = parsed.locations;
+      lastParsedConfig = parsed;
       pushMessage(`已加载硬编码配置：地点 ${parsed.locations.length} 个`);
       console.log('[config] 硬编码配置加载成功:', parsed.locations);
       console.log('[config] 地点名称:', parsed.locations.map(loc => `${loc.id}: ${loc.name}`));

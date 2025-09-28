@@ -175,3 +175,4 @@ pause >nul
 1. **双击运行** (推荐)
 2. **使用 `cmd /c merge-configs.bat`**
 3. **使用 `start merge-configs.bat`**
+

@@ -148,3 +148,4 @@ start location-test-standalone.html
 - ✅ 所有9个地点坐标都正确
 
 现在两个测试页面都应该能正常显示所有地点的坐标信息！
+
