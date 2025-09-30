@@ -70,12 +70,9 @@
     height: 2000,
     sackCooldownSec: 60,
     productionTickSec: 2,
-    locations: [
-      { id: 'v1', name: '村庄A', x: 600, y: 600, type: 'Village', relation: 'Neutral', production: [{ resource: 'gold', perMinute: 2 }] },
-      { id: 'v2', name: '村庄B', x: 1800, y: 1200, type: 'Village', relation: 'Neutral', production: [{ resource: 'wood', perMinute: 1 }] },
-      { id: 'c1', name: '城堡', x: 2400, y: 500, type: 'Castle', relation: 'Hostile', production: [{ resource: 'gold', perMinute: 4 }] },
-      { id: 'm1', name: '磨坊', x: 1000, y: 1400, type: 'Mill', relation: 'Neutral', production: [{ resource: 'gold', perMinute: 3 }] },
-    ],
+    locations: [],
+    patrols: [], // 巡逻配置
+    patrolUnits: [], // 当前存活的巡逻单位
   };
 
   const player = {
@@ -116,6 +113,13 @@
     fogCtx: null,
   };
 
+  // 选中/拖拽手牌状态（战斗放置用）
+  let selectedHandCardId = null; // 兼容旧的“点选”逻辑
+  let selectedHandRotation = 0; // 兼容旧的“点选”逻辑：0/1/2/3 -> 0/90/180/270
+  let draggingCardId = null;
+  let draggingRotation = 0; // 0/1/2/3
+  let draggingGrid = null; // {x,y}
+
   function init() {
     canvas = document.getElementById('game');
     ctx = canvas.getContext('2d');
@@ -126,11 +130,68 @@
       toggleBtn.textContent = running ? '暂停' : '继续';
     });
 
-    // 输入：点击移动
+    // 输入：点击
     canvas.addEventListener('click', (e) => {
-      if (state.mode !== Mode.MAP) return;
-      const worldPos = screenToWorld(e.offsetX, e.offsetY);
-      setPlayerTarget(worldPos.x, worldPos.y);
+      if (state.mode === Mode.MAP) {
+        const worldPos = screenToWorld(e.offsetX, e.offsetY);
+        setPlayerTarget(worldPos.x, worldPos.y);
+        return;
+      }
+      if (state.mode === Mode.BATTLE && battleState.battlefield) {
+        // battle 模式下点击不做放置（改为拖拽放置）
+        return;
+      }
+    });
+
+    // 鼠标按下：开始拖拽手牌
+    canvas.addEventListener('mousedown', (e) => {
+      if (state.mode !== Mode.BATTLE || !battleState.battlefield) return;
+      const handY = canvas.height - 120;
+      const mx = e.offsetX, my = e.offsetY;
+      if (my >= handY) {
+        let hitIndex = -1;
+        for (let index = 0; index < battleState.playerHand.length; index++) {
+          const cardX = 10 + index * 80;
+          const cardY = handY + 30;
+          if (mx >= cardX && mx <= cardX + 70 && my >= cardY && my <= cardY + 80) {
+            hitIndex = index;
+            break;
+          }
+        }
+        if (hitIndex !== -1) {
+          const card = battleState.playerHand[hitIndex];
+          draggingCardId = card.id;
+          draggingRotation = 0;
+          selectedHandCardId = null; // 关闭旧的选中模式
+          selectedHandRotation = 0;
+          draggingGrid = screenToBattleGrid(mx, my);
+          pushMessage('拖动到战场放置 | R旋转');
+        }
+      }
+    });
+
+    // 鼠标移动：更新拖拽预览位置
+    canvas.addEventListener('mousemove', (e) => {
+      if (state.mode !== Mode.BATTLE || !battleState.battlefield) return;
+      if (!draggingCardId) return;
+      draggingGrid = screenToBattleGrid(e.offsetX, e.offsetY);
+    });
+
+    // 鼠标抬起：尝试放置或返回手牌
+    canvas.addEventListener('mouseup', (e) => {
+      if (state.mode !== Mode.BATTLE || !battleState.battlefield) return;
+      if (!draggingCardId) return;
+      const grid = screenToBattleGrid(e.offsetX, e.offsetY);
+      let placed = false;
+      if (grid && battleState.phase === 'PLACEMENT') {
+        placed = placeCardOnField(draggingCardId, grid.x, grid.y, (draggingRotation % 4) * 90);
+      }
+      if (!placed) {
+        pushMessage('位置无效，已返回手牌');
+      }
+      draggingCardId = null;
+      draggingRotation = 0;
+      draggingGrid = null;
     });
 
     // 缩放：滚轮
@@ -195,6 +256,18 @@
       if (e.shiftKey && e.key.toLowerCase() === 'r') {
         e.preventDefault();
         clearSave();
+      }
+      // R 键：旋转（拖拽中优先，其次选中）
+      if (e.key.toLowerCase() === 'r') {
+        if (state.mode === Mode.BATTLE && battleState.phase === 'PLACEMENT') {
+          if (draggingCardId) {
+            draggingRotation = (draggingRotation + 1) % 4;
+            pushMessage(`旋转: ${draggingRotation * 90}°`);
+          } else if (selectedHandCardId) {
+            selectedHandRotation = (selectedHandRotation + 1) % 4;
+            pushMessage(`旋转: ${selectedHandRotation * 90}°`);
+          }
+        }
       }
     });
 
@@ -265,6 +338,9 @@
   }
 
   function updateMap(dt) {
+    // 更新巡逻系统
+    updatePatrols(dt);
+    
     // 直线匀速移动
     if (player.targetX != null && player.targetY != null) {
       const dx = player.targetX - player.x;
@@ -408,6 +484,19 @@
       ctx.fillText(loc.name, loc.x + 22, loc.y + 5);
     });
 
+    // 巡逻单位
+    world.patrolUnits.forEach((unit) => {
+      ctx.fillStyle = '#ff6b6b';
+      ctx.beginPath();
+      ctx.arc(unit.x, unit.y, 8, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // 巡逻单位名称
+      ctx.fillStyle = '#ffd36e';
+      ctx.font = `${10 / camera.scale}px system-ui, Arial`;
+      ctx.fillText(unit.name || '巡逻兵', unit.x + 12, unit.y - 5);
+    });
+
     // 玩家
     ctx.fillStyle = '#49b66e';
     ctx.beginPath();
@@ -528,6 +617,47 @@
     
     // 绘制UI信息
     renderBattleUI();
+
+    // 拖拽预览（覆盖在最上层）
+    if (state.mode === Mode.BATTLE && battleState.phase === 'PLACEMENT' && draggingCardId && draggingGrid) {
+      const card = battleState.playerHand.find(c => c.id === draggingCardId);
+      const formation = card ? getFormationById(card.formationId) : null;
+      if (formation) {
+        const rotDeg = (draggingRotation % 4) * 90;
+        const shape2d = getRotatedShape(formation.shape, rotDeg);
+        // 合法性检测
+        let valid = true;
+        outer: for (let dy = 0; dy < shape2d.length; dy++) {
+          for (let dx = 0; dx < shape2d[dy].length; dx++) {
+            if (shape2d[dy][dx] !== 1) continue;
+            const gx = draggingGrid.x + dx;
+            const gy = draggingGrid.y + dy;
+            // 检查区域
+            if (gx < battlefield.playerArea.x || gx >= battlefield.playerArea.x + battlefield.playerArea.width ||
+                gy < battlefield.playerArea.y || gy >= battlefield.playerArea.y + battlefield.playerArea.height) {
+              valid = false; break outer;
+            }
+            // 重叠检测
+            if (isPositionOccupied(gx, gy)) { valid = false; break outer; }
+          }
+        }
+        // 颜色：合法绿色，非法红色
+        const fillColor = valid ? 'rgba(76, 175, 80, 0.6)' : 'rgba(244, 67, 54, 0.6)';
+        const strokeColor = valid ? '#b7f5b3' : '#ffb3b3';
+        for (let dy = 0; dy < shape2d.length; dy++) {
+          for (let dx = 0; dx < shape2d[dy].length; dx++) {
+            if (shape2d[dy][dx] !== 1) continue;
+            const x = startX + (draggingGrid.x + dx) * cellSize;
+            const y = startY + (draggingGrid.y + dy) * cellSize;
+            ctx.fillStyle = fillColor;
+            ctx.fillRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+          }
+        }
+      }
+    }
   }
 
   function renderCard(card, startX, startY, cellSize, color) {
@@ -577,12 +707,54 @@
       
       ctx.fillStyle = '#4CAF50';
       ctx.fillRect(cardX, cardY, 70, 80);
+      // 选中高亮
+      if (card.id === selectedHandCardId) {
+        ctx.strokeStyle = '#ffd36e';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(cardX - 2, cardY - 2, 74, 84);
+      }
+
+      // 在卡牌内绘制队形预览（俄罗斯方块形状）
+      try {
+        const formation = getFormationById(card.formationId);
+        if (formation) {
+          const previewPad = 6;
+          const nameAreaH = 26; // 留给文字
+          const previewX = cardX + previewPad;
+          const previewY = cardY + previewPad;
+          const previewW = 70 - previewPad * 2;
+          const previewH = 80 - previewPad * 2 - nameAreaH;
+          // 选中时使用当前旋转角度预览
+          const rotDeg = (card.id === selectedHandCardId) ? selectedHandCardRotationDeg() : 0;
+          const shape2d = getRotatedShape(formation.shape, rotDeg);
+          const rows = shape2d.length;
+          const cols = shape2d[0].length;
+          const cell = Math.max(6, Math.min(previewW / cols, previewH / rows));
+          const offX = previewX + (previewW - cols * cell) / 2;
+          const offY = previewY + (previewH - rows * cell) / 2;
+          for (let ry = 0; ry < rows; ry++) {
+            for (let rx = 0; rx < cols; rx++) {
+              if (shape2d[ry][rx] === 1) {
+                const px = offX + rx * cell;
+                const py = offY + ry * cell;
+                ctx.fillStyle = '#73d13d';
+                ctx.fillRect(px + 1, py + 1, cell - 2, cell - 2);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(px + 1, py + 1, cell - 2, cell - 2);
+              }
+            }
+          }
+        }
+      } catch (e) {
+        // 忽略预览错误，继续绘制文字
+      }
       
       ctx.fillStyle = '#fff';
       ctx.font = '10px system-ui, Arial';
       ctx.textAlign = 'center';
-      ctx.fillText(card.unitId || 'Unknown', cardX + 35, cardY + 20);
-      ctx.fillText(card.formationId || 'Unknown', cardX + 35, cardY + 35);
+      ctx.fillText(card.unitId || 'Unknown', cardX + 35, cardY + 62);
+      ctx.fillText(card.formationId || 'Unknown', cardX + 35, cardY + 76);
     });
     
     // 绘制战斗信息
@@ -593,10 +765,30 @@
     ctx.fillText(`阶段: ${battleState.phase}`, width - 20, 50);
     
     if (battleState.phase === 'PLACEMENT') {
-      ctx.fillText('按空格键开始战斗', width - 20, 70);
+      ctx.fillText('按空格键开始战斗 | 点击卡牌选中 | 点击战场放置 | R旋转', width - 20, 70);
     } else if (battleState.phase === 'BATTLE') {
       ctx.fillText('战斗中...', width - 20, 70);
     }
+  }
+
+  // 屏幕坐标 -> 战场网格坐标
+  function screenToBattleGrid(sx, sy) {
+    const battlefield = battleState.battlefield;
+    if (!battlefield) return null;
+    const cellSize = 40;
+    const battlefieldWidth = battlefield.width * cellSize;
+    const battlefieldHeight = battlefield.height * cellSize;
+    const startX = (canvas.width - battlefieldWidth) / 2;
+    const startY = (canvas.height - battlefieldHeight) / 2;
+    const gx = Math.floor((sx - startX) / cellSize);
+    const gy = Math.floor((sy - startY) / cellSize);
+    if (gx < 0 || gy < 0 || gx >= battlefield.width || gy >= battlefield.height) return null;
+    return { x: gx, y: gy };
+  }
+
+  function selectedHandCardRotationDeg() {
+    // 0->0, 1->90, 2->180, 3->270
+    return (selectedHandRotation % 4) * 90;
   }
 
   // 交互与弹窗
@@ -750,13 +942,24 @@
   
   // 牌库管理
   function initPlayerDeck() {
-    // 初始化玩家牌库，添加一些基础牌
-    battleState.playerDeck = [
-      { id: 'card_swordsman_line_1', formationId: 'formation_line', unitId: 'unit_swordsman' },
-      { id: 'card_swordsman_line_2', formationId: 'formation_line', unitId: 'unit_swordsman' },
-      { id: 'card_archer_square_1', formationId: 'formation_square', unitId: 'unit_archer' },
-      { id: 'card_archer_square_2', formationId: 'formation_square', unitId: 'unit_archer' },
-    ];
+    // 初始化玩家牌库：优先使用配置中的 Cards
+    battleState.playerDeck = [];
+    if (lastParsedConfig && Array.isArray(lastParsedConfig.cards) && lastParsedConfig.cards.length) {
+      // 简单取前 8 张作为初始牌库
+      const pool = lastParsedConfig.cards.slice(0, 12);
+      for (let i = 0; i < pool.length; i++) {
+        const c = pool[i];
+        battleState.playerDeck.push({ id: `${c.id}_${i+1}`, formationId: c.formationId, unitId: c.unitId });
+      }
+    } else {
+      // 兜底：两张剑士直线 + 两张弓手方阵
+      battleState.playerDeck = [
+        { id: 'card_swordsman_line_1', formationId: 'formation_line', unitId: 'unit_swordsman' },
+        { id: 'card_swordsman_line_2', formationId: 'formation_line', unitId: 'unit_swordsman' },
+        { id: 'card_archer_square_1', formationId: 'formation_square', unitId: 'unit_archer' },
+        { id: 'card_archer_square_2', formationId: 'formation_square', unitId: 'unit_archer' },
+      ];
+    }
     shuffleDeck();
   }
 
@@ -1611,7 +1814,15 @@
         const byId = new Map(world.locations.map(l => [l.id, l]));
         for (const saved of data.world.locations) {
           const ref = byId.get(saved.id);
-          if (ref) Object.assign(ref, saved);
+          if (ref) {
+            // 仅合并“动态/运行期”字段，避免覆盖CSV中的坐标与静态配置
+            const allowedKeys = ['relation', 'owner', 'sackedAt', 'destroyed', 'explored'];
+            for (const k of allowedKeys) {
+              if (Object.prototype.hasOwnProperty.call(saved, k)) {
+                ref[k] = saved[k];
+              }
+            }
+          }
         }
       }
     } catch (e) {
@@ -1650,47 +1861,162 @@
     }
   }
 
-  // 配置加载
+  // 配置加载（新）：仅加载 JSON，不再读取 CSV 或硬编码
   async function tryLoadConfigs() {
-    // 检查是否在file://协议下，如果是则直接使用硬编码配置
-    if (window.location.protocol === 'file:') {
-      console.log('[config] file:// 协议，使用硬编码配置');
-      loadHardcodedConfig();
-      return;
-    }
-    
-    // 在http://协议下，优先尝试加载CSV配置文件
     try {
-      console.log('[config] 尝试加载CSV配置文件...');
-      const res = await fetch('./configs/example-data.csv');
-      if (!res.ok) {
-        console.log('[config] CSV 文件不存在，使用硬编码配置');
-        loadHardcodedConfig();
-        return;
-      }
-      const csvText = await res.text();
-      const conf = parseCsvToConfig(csvText);
-      const parsed = parseConfigData(conf);
-      if (parsed && Array.isArray(parsed.locations) && parsed.locations.length) {
-        const errors = validateParsed(parsed);
-        if (errors.length) {
-          pushMessage(`配置校验发现 ${errors.length} 个问题，已在控制台输出`);
-          console.warn('[config-validate]', errors);
-        }
-        world.locations = parsed.locations;
-        lastParsedConfig = parsed;
-        pushMessage(`已加载CSV配置：地点 ${parsed.locations.length} 个`);
-        console.log('[config] CSV配置加载成功:', parsed.locations);
-        console.log('[config] 地点名称:', parsed.locations.map(loc => `${loc.id}: ${loc.name}`));
-        return;
-      }
+      const res = await fetch(`./configs/config.json?v=${Date.now()}`);
+      if (!res.ok) throw new Error('config.json 不存在');
+      const json = await res.json();
+      const parsed = parseJsonConfig(json);
+      const errors = validateParsed(parsed);
+      if (errors.length) console.warn('[config-validate]', errors);
+      world.locations = parsed.locations;
+      world.patrols = parsed.patrols;
+      lastParsedConfig = parsed;
+      pushMessage(`已加载JSON配置：地点 ${parsed.locations.length} 个，巡逻 ${parsed.patrols.length} 个`);
+      console.log('[config] JSON配置加载成功:', parsed.locations);
+      console.log('[config] 巡逻配置:', parsed.patrols);
     } catch (e) {
-      console.log('[config] CSV配置加载失败:', e.message);
+      console.error('[config] 加载JSON失败:', e);
+      pushMessage('配置加载失败：请提供 configs/config.json');
+    }
+  }
+
+  // JSON -> 内部结构
+  function parseJsonConfig(json) {
+    const texts = new Map(Object.entries(json.texts || {}));
+    const locations = Array.isArray(json.locations) ? json.locations.map((l) => ({
+      id: l.id,
+      name: texts.get(l.nameKey) || l.name || l.id || '未命名',
+      x: Number(l.x || 0),
+      y: Number(l.y || 0),
+      type: String(l.type || 'Village'),
+      relation: String(l.relation || 'Neutral'),
+      production: Array.isArray(l.production)
+        ? l.production.map(p => ({ resource: String(p.resource || 'gold'), perMinute: Number(p.perMinute || 0) }))
+        : [],
+      captureDropTableId: l.captureDropTableId || '',
+      sackDropTableId: l.sackDropTableId || '',
+      destroyDropTableId: l.destroyDropTableId || ''
+    })) : [];
+    
+    const patrols = Array.isArray(json.patrols) ? json.patrols.map((p) => ({
+      id: p.id,
+      locationId: p.locationId,
+      unitId: p.unitId,
+      count: Number(p.count || 1),
+      maxAlive: Number(p.maxAlive || 1),
+      spawnCdSec: Number(p.spawnCdSec || 120),
+      spawnRadius: Number(p.spawnRadius || 6),
+      aggroRadius: Number(p.aggroRadius || 5),
+      leashRadius: Number(p.leashRadius || 12),
+      lastSpawnTime: 0,
+      aliveUnits: []
+    })) : [];
+    
+    // battles
+    const battles = new Map();
+    if (Array.isArray(json.battles)) {
+      for (const b of json.battles) {
+        battles.set(b.id, {
+          id: b.id,
+          name: texts.get(b.nameKey) || b.name || b.id,
+          width: Number(b.width || 20),
+          height: Number(b.height || 8),
+          maxCardsPerRound: Number(b.maxCardsPerRound || 3),
+          playerArea: {
+            x: Number(b.playerAreaX || 0),
+            y: Number(b.playerAreaY || 0),
+            width: Number(b.playerAreaWidth || 5),
+            height: Number(b.playerAreaHeight || 8),
+          },
+          enemyArea: {
+            x: Number(b.enemyAreaX || 15),
+            y: Number(b.enemyAreaY || 0),
+            width: Number(b.enemyAreaWidth || 5),
+            height: Number(b.enemyAreaHeight || 8),
+          },
+          enemyRules: {
+            totalPower: Number(b.enemyTotalPower || 100),
+            formationCount: Number(b.enemyFormationCount || 3),
+            maxPowerDiff: Number(b.enemyMaxPowerDiff || 10),
+            minSinglePower: Number(b.enemyMinSinglePower || b.minSinglePower || 5),
+          }
+        });
+      }
     }
     
-    // 如果CSV加载失败，使用硬编码配置
-    console.log('[config] 使用硬编码配置作为备用');
-    loadHardcodedConfig();
+    // formations
+    const formations = new Map();
+    if (Array.isArray(json.formations)) {
+      for (const f of json.formations) {
+        formations.set(f.id, {
+          id: f.id,
+          name: texts.get(f.nameKey) || f.name || f.id,
+          shape: String(f.shape || '1'),
+          canRotate: !!f.canRotate,
+          canMirror: !!f.canMirror,
+        });
+      }
+    }
+    
+    // units
+    const units = new Map();
+    if (Array.isArray(json.units)) {
+      for (const u of json.units) {
+        units.set(u.id, {
+          id: u.id,
+          name: texts.get(u.nameKey) || u.name || u.id,
+          attack: Number(u.attack || 10),
+          hp: Number(u.hp || 40),
+          speed: Number(u.speed || 1),
+          race: String(u.race || 'human'),
+          type: String(u.type || 'swordsman'),
+        });
+      }
+    }
+    
+    // cards
+    const cards = Array.isArray(json.cards) ? json.cards.map(c => ({
+      id: c.id,
+      name: texts.get(c.nameKey) || c.name || c.id,
+      formationId: c.formationId,
+      unitId: c.unitId,
+    })) : [];
+    
+    // dropTables
+    const dropTables = new Map();
+    if (json.drops || json.dropTables) {
+      const raw = json.dropTables || json.drops;
+      for (const key of Object.keys(raw)) {
+        const arr = raw[key] || [];
+        dropTables.set(key, arr.map(e => ({
+          itemId: String(e.itemId || ''),
+          min: Number(e.min || 0),
+          max: Number(e.max || 0),
+          weight: Number(e.weight || 1),
+          sackMul: Number(e.sackMul || 1),
+          destroyMul: Number(e.destroyMul || 1),
+        })));
+      }
+    }
+    
+    // globalSkills
+    const globalSkills = new Map();
+    if (Array.isArray(json.globalSkills)) {
+      for (const s of json.globalSkills) {
+        globalSkills.set(s.id, {
+          id: s.id,
+          name: texts.get(s.nameKey) || s.name || s.id,
+          targetType: String(s.targetType || 'all'),
+          effectType: String(s.effectType || 'power_boost'),
+          effectValue: Number(s.effectValue || 0),
+          captureRateBoost: Number(s.captureRateBoost || 0),
+        });
+      }
+    }
+    
+    return { locations, texts, patrols, battles, formations, units, cards, dropTables, globalSkills };
   }
   
   // 加载硬编码配置
@@ -1946,14 +2272,23 @@
     const lines = csvText.split('\n').filter(line => line.trim());
     if (lines.length < 2) return null;
     
-    const headers = lines[0].split(',');
+    // 选择分隔符：优先检测制表符，其次逗号
+    const delimiter = (lines[0].indexOf('\t') >= 0 && lines[0].indexOf(',') < 0) ? '\t' : ',';
+    // 规范化表头：去除BOM、去空格、统一小写
+    let headers = lines[0].split(delimiter);
+    if (headers.length) {
+      headers[0] = headers[0].replace(/^\uFEFF/, '');
+    }
+    headers = headers.map(h => (h || '').trim().toLowerCase());
     const rows = [];
     
     for (let i = 1; i < lines.length; i++) {
-      const values = lines[i].split(',');
+      const values = lines[i].split(delimiter);
       const row = {};
       headers.forEach((header, index) => {
-        row[header] = values[index] || '';
+        let v = values[index] || '';
+        if (typeof v === 'string') v = v.replace(/^\s+|\s+$/g, '');
+        row[header] = v;
       });
       rows.push(row);
     }
@@ -1970,7 +2305,7 @@
       return { locations: conf.locations };
     }
     if (Array.isArray(conf.rows)) {
-      const rows = conf.rows;
+      const originalRows = conf.rows;
       const textByKey = new Map();
       const locMap = new Map();
       const prodByLoc = new Map();
@@ -1980,13 +2315,83 @@
       const cardMap = new Map();
       const unitMap = new Map();
       const skillMap = new Map();
+      // 宽表占位列名（__EMPTY_n）到真实字段名的映射：按表独立维护
+      const aliasByTable = new Map(); // Map<tableName, Map<alias, realFieldName>>
       
-      for (const r of rows) {
+      // 第一遍：收集各表的列名映射（宽表表头行：id 为空，field 可能为 '' 或 __EMPTY_n，value=列名）
+      for (const r of originalRows) {
         const table = r.table;
-        const id = r.id;
+        const id = (r.id || '').trim();
         const field = r.field;
         const value = r.value;
+        if (!table || id) continue;
+        if ((field === '' || field == null || /^__EMPTY/i.test(String(field))) && value) {
+          const m = aliasByTable.get(table) || new Map();
+          const key = (field == null ? '' : String(field));
+          m.set(key, String(value));
+          aliasByTable.set(table, m);
+        }
+      }
+
+      // 第二遍：将宽表行“组装”为长表行集合（支持 id 记录在 value 列）
+      const rows = [];
+      const currentIdByTable = new Map(); // Map<tableName, string>
+      for (const r of originalRows) {
+        const table = r.table;
+        if (!table) continue;
+        const lang = r.lang; const version = r.version; const meta = r.meta;
+        const m = aliasByTable.get(table) || new Map();
+
+        // 规范化字段名
+        let f = r.field == null ? '' : String(r.field);
+        if (m.has(f)) f = m.get(f);
+
+        // 1) 识别“id 行”：field 规范化后为 'id'，则把 value 作为当前记录 id
+        if (f.toLowerCase && f.toLowerCase() === 'id') {
+          const logicalId = (r.value || '').trim();
+          if (logicalId) currentIdByTable.set(table, logicalId);
+          continue;
+        }
+
+        // 2) 其余字段：使用当前表的 logicalId 组装为标准行
+        const logicalId = currentIdByTable.get(table);
+        if (logicalId && f) {
+          const cell = r.value;
+          if (cell != null && cell !== '') {
+            rows.push({ table, id: logicalId, field: f, value: cell, lang, version, meta });
+          }
+        }
+      }
+
+      for (const r of rows) {
+        const table = r.table;
+        const id = (r.id || '').trim();
+        let field = r.field;
+        const value = r.value;
         const lang = r.lang;
+        // 兜底：直接按 __EMPTY 索引映射（兼容未能正确建立 alias 的宽表）
+        if (table === 'Locations' && /^(__EMPTY|)$/.test(String(r.field || ''))) {
+          const fixed = new Map([
+            ['', 'id'],
+            ['__EMPTY', 'nameKey'],
+            ['__EMPTY_1', 'type'],
+            ['__EMPTY_2', 'x'],
+            ['__EMPTY_3', 'y'],
+            ['__EMPTY_4', 'relation'],
+            ['__EMPTY_5', 'owner'],
+            ['__EMPTY_6', 'autoCapture'],
+            ['__EMPTY_7', 'dropTableId'],
+            ['__EMPTY_8', 'destroyable'],
+            ['__EMPTY_9', 'explored'],
+            ['__EMPTY_10', 'captureDropTableId'],
+            ['__EMPTY_11', 'sackDropTableId'],
+            ['__EMPTY_12', 'destroyDropTableId'],
+            ['__EMPTY_13', 'lang'],
+            ['__EMPTY_14', 'version'],
+            ['__EMPTY_15', 'meta']
+          ]);
+          if (fixed.has(r.field || '')) field = fixed.get(r.field || '');
+        }
         if (table === 'Texts') {
           if (field === 'value' && (lang === 'zh' || !lang)) {
             const keyRow = rows.find(rr => rr.table === 'Texts' && rr.id === id && rr.field === 'key');
@@ -1994,6 +2399,7 @@
             textByKey.set(key, value);
           }
         } else if (table === 'Locations') {
+          if (!id) continue; // 跳过缺少 id 的行
           if (!locMap.has(id)) locMap.set(id, { id });
           locMap.get(id)[field] = value;
         } else if (table === 'Production') {
@@ -2024,19 +2430,24 @@
       // 组装地点
       const locations = [];
       for (const [, raw] of locMap) {
-        const nameKey = raw.nameKey || raw.name || '';
+        const nameKey = raw.nameKey || raw.NameKey || raw.name || '';
         const loc = {
-          id: raw.id || raw.id,
+          id: raw.id || raw.Id || raw.ID,
           name: textByKey.get(nameKey) || nameKey || '未命名',
-          x: Number(raw.x || 0),
-          y: Number(raw.y || 0),
-          type: String(raw.type || 'Village'),
-          relation: String(raw.relation || 'Neutral'),
+          x: Number((raw.x ?? raw.X ?? raw.posX ?? raw.PosX ?? 0)),
+          y: Number((raw.y ?? raw.Y ?? raw.posY ?? raw.PosY ?? 0)),
+          type: String(raw.type ?? raw.Type ?? 'Village'),
+          relation: String(raw.relation ?? raw.Relation ?? 'Neutral'),
           production: [],
-          captureDropTableId: raw.captureDropTableId || '',
-          sackDropTableId: raw.sackDropTableId || '',
-          destroyDropTableId: raw.destroyDropTableId || '',
+          captureDropTableId: raw.captureDropTableId || raw.CaptureDropTableId || raw.dropTableId || raw.DropTableId || '',
+          sackDropTableId: raw.sackDropTableId || raw.SackDropTableId || '',
+          destroyDropTableId: raw.destroyDropTableId || raw.DestroyDropTableId || '',
         };
+        if (raw.owner || raw.Owner) loc.owner = String(raw.owner ?? raw.Owner);
+        if (raw.autoCapture || raw.AutoCapture) {
+          const v = String(raw.autoCapture ?? raw.AutoCapture).toLowerCase();
+          loc.autoCapture = (v === 'true' || v === '1' || v === 'yes');
+        }
         // 关联产出：遍历 prodByLoc 中 locationId==raw.id 的记录
         for (const [, pr] of prodByLoc) {
           if (String(pr.locationId) === String(raw.id)) {
@@ -2220,6 +2631,148 @@
 
   function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));
+  }
+
+  // 巡逻系统更新
+  function updatePatrols(dt) {
+    const currentTime = Date.now();
+    
+    world.patrols.forEach((patrol) => {
+      // 检查是否需要生成新的巡逻单位
+      if (patrol.aliveUnits.length < patrol.maxAlive) {
+        const timeSinceLastSpawn = currentTime - patrol.lastSpawnTime;
+        if (timeSinceLastSpawn >= patrol.spawnCdSec * 1000) {
+          spawnPatrolUnit(patrol);
+          patrol.lastSpawnTime = currentTime;
+        }
+      }
+      
+      // 更新现有巡逻单位的移动
+      patrol.aliveUnits.forEach((unit, index) => {
+        updatePatrolUnit(unit, patrol, dt);
+      });
+    });
+    
+    // 清理已死亡的巡逻单位
+    world.patrolUnits = world.patrolUnits.filter(unit => unit.hp > 0);
+    world.patrols.forEach(patrol => {
+      patrol.aliveUnits = patrol.aliveUnits.filter(unit => unit.hp > 0);
+    });
+  }
+
+  // 生成巡逻单位
+  function spawnPatrolUnit(patrol) {
+    const location = world.locations.find(loc => loc.id === patrol.locationId);
+    if (!location) return;
+    
+    // 在生成半径内随机位置
+    const angle = Math.random() * Math.PI * 2;
+    const distance = Math.random() * patrol.spawnRadius;
+    const x = location.x + Math.cos(angle) * distance;
+    const y = location.y + Math.sin(angle) * distance;
+    
+    const unit = {
+      id: `patrol_${patrol.id}_${Date.now()}`,
+      patrolId: patrol.id,
+      unitId: patrol.unitId,
+      name: getUnitName(patrol.unitId),
+      x: x,
+      y: y,
+      targetX: x,
+      targetY: y,
+      hp: 50,
+      maxHp: 50,
+      speed: 50, // 世界单位/秒
+      aggroRadius: patrol.aggroRadius,
+      leashRadius: patrol.leashRadius,
+      homeX: location.x,
+      homeY: location.y,
+      state: 'patrol', // patrol, chase, return
+      lastStateChange: Date.now()
+    };
+    
+    patrol.aliveUnits.push(unit);
+    world.patrolUnits.push(unit);
+    
+    console.log(`[patrol] 生成巡逻单位: ${unit.name} 在 (${Math.round(x)}, ${Math.round(y)})`);
+  }
+
+  // 更新巡逻单位
+  function updatePatrolUnit(unit, patrol, dt) {
+    const distToPlayer = Math.hypot(player.x - unit.x, player.y - unit.y);
+    const distToHome = Math.hypot(unit.homeX - unit.x, unit.homeY - unit.y);
+    
+    // 状态机
+    if (unit.state === 'patrol') {
+      // 巡逻状态：检测玩家
+      if (distToPlayer <= unit.aggroRadius) {
+        unit.state = 'chase';
+        unit.lastStateChange = Date.now();
+        console.log(`[patrol] ${unit.name} 开始追击玩家`);
+      } else {
+        // 随机巡逻移动
+        if (Math.random() < 0.01) { // 1% 概率改变目标
+          const angle = Math.random() * Math.PI * 2;
+          const distance = Math.random() * patrol.spawnRadius;
+          unit.targetX = unit.homeX + Math.cos(angle) * distance;
+          unit.targetY = unit.homeY + Math.sin(angle) * distance;
+        }
+      }
+    } else if (unit.state === 'chase') {
+      // 追击状态：追击玩家
+      unit.targetX = player.x;
+      unit.targetY = player.y;
+      
+      // 检查是否超出牵引范围
+      if (distToHome > unit.leashRadius) {
+        unit.state = 'return';
+        unit.lastStateChange = Date.now();
+        console.log(`[patrol] ${unit.name} 超出范围，返回基地`);
+      }
+    } else if (unit.state === 'return') {
+      // 返回状态：返回基地
+      unit.targetX = unit.homeX;
+      unit.targetY = unit.homeY;
+      
+      // 检查是否回到基地附近
+      if (distToHome <= patrol.spawnRadius) {
+        unit.state = 'patrol';
+        unit.lastStateChange = Date.now();
+        console.log(`[patrol] ${unit.name} 返回基地，继续巡逻`);
+      }
+    }
+    
+    // 移动逻辑
+    const dx = unit.targetX - unit.x;
+    const dy = unit.targetY - unit.y;
+    const dist = Math.hypot(dx, dy);
+    
+    if (dist > 1) {
+      const moveDist = unit.speed * dt;
+      unit.x += (dx / dist) * moveDist;
+      unit.y += (dy / dist) * moveDist;
+    }
+
+    // 交战触发：接触玩家则进入战斗
+    const engageDist = 10;
+    const distAfter = Math.hypot(player.x - unit.x, player.y - unit.y);
+    if (state.mode === Mode.MAP && distAfter <= engageDist) {
+      triggerBattleFromPatrol(patrol);
+    }
+  }
+
+  // 获取单位名称
+  function getUnitName(unitId) {
+    if (!lastParsedConfig || !lastParsedConfig.texts) return '巡逻兵';
+    return lastParsedConfig.texts.get(unitId) || '巡逻兵';
+  }
+
+  // 由巡逻触发战斗
+  function triggerBattleFromPatrol(patrol) {
+    if (state.mode !== Mode.MAP) return;
+    const location = world.locations.find(loc => loc.id === patrol.locationId) || null;
+    pushMessage('遭遇巡逻队，进入战斗');
+    startBattle(location || { id: patrol.locationId, name: '巡逻遭遇战', type: 'Patrol', relation: 'Hostile' });
   }
 
   // 自启动

@@ -10,7 +10,8 @@
     "test": "echo '测试完成'",
     "cfg:make-xlsx": "node tools/csv-to-xlsx.js Quan3/configs/example-data.csv Quan3/configs/example-data.xlsx Data",
     "cfg:split": "node tools/split-configs.js Quan3/configs/example-data.csv Quan3/configs/split",
-    "cfg:merge": "node tools/merge-configs.js Quan3/configs/split Quan3/configs/merged-data.csv"
+    "cfg:merge": "node tools/merge-configs.js Quan3/configs/split Quan3/configs/merged-data.csv",
+    "cfg:emit-json": "node Quan3/tools/xlsx-to-config-json.js Quan3/configs/split Quan3/configs/config.json"
   },
   "keywords": [
     "game",

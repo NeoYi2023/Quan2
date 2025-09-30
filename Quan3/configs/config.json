@@ -1,0 +1,816 @@
+{
+  "texts": {
+    "ui.startButton": "开始游戏",
+    "location.village1": "清泉村",
+    "unit.swordsman": "剑士",
+    "location.village2": "柳溪村",
+    "unit.archer": "弓手",
+    "location.castle1": "黑石城堡",
+    "battle.field1": "平原战场",
+    "formation.line": "直线阵",
+    "formation.square": "方阵",
+    "card.swordsmanLine": "剑士直线阵",
+    "card.archerSquare": "弓手方阵",
+    "skill.captureBoost": "俘虏加成",
+    "formation.corner": "角落阵",
+    "formation.dot": "单点阵",
+    "formation.line3x3": "长直线阵",
+    "formation.square3x3": "大方阵",
+    "formation.tShape": "T型阵",
+    "formation.lShape": "L型阵",
+    "formation.cavalryLine": "骑兵阵",
+    "unit.cavalry": "骑兵",
+    "unit.mage": "法师",
+    "unit.pikeman": "长矛兵",
+    "unit.crossbowman": "弩手",
+    "unit.knight": "骑士",
+    "unit.guard": "守卫",
+    "unit.scout": "斥候",
+    "unit.berserker": "狂战士",
+    "unit.priest": "牧师",
+    "unit.elfArcher": "精灵弓手",
+    "unit.elfRanger": "精灵游侠",
+    "unit.elfDruid": "精灵德鲁伊",
+    "unit.elfUnicorn": "精灵独角兽",
+    "unit.orcWarrior": "兽人战士",
+    "unit.orcShaman": "兽人萨满",
+    "unit.orcWolfRider": "兽人狼骑兵",
+    "unit.orcBerserker": "兽人狂战士",
+    "unit.skeleton": "骷髅兵",
+    "unit.zombie": "僵尸",
+    "unit.wraith": "幽灵",
+    "unit.lich": "巫妖",
+    "unit.dragon": "龙",
+    "unit.giant": "巨人",
+    "unit.dwarf": "矮人",
+    "unit.dwarfEngineer": "矮人工匠",
+    "location.village3": "石桥村",
+    "location.village4": "绿谷村",
+    "location.castle2": "铁血城堡",
+    "location.mill1": "风车磨坊",
+    "location.temple1": "光明神殿",
+    "location.ruins1": "古精灵遗迹",
+    "battle.field2": "山地战场",
+    "battle.field3": "峡谷战场",
+    "skill.attackBoost": "攻击强化",
+    "skill.defenseBoost": "防御强化",
+    "skill.speedBoost": "速度强化",
+    "skill.criticalStrike": "致命一击",
+    "skill.healing": "治疗术"
+  },
+  "locations": [
+    {
+      "id": "village_1",
+      "nameKey": "location.village1",
+      "x": 400,
+      "y": 400,
+      "type": "Village",
+      "relation": "Neutral"
+    },
+    {
+      "id": "village_2",
+      "nameKey": "location.village2",
+      "x": 650,
+      "y": 550,
+      "type": "Village",
+      "relation": "Neutral",
+      "captureDropTableId": "drop_village_basic",
+      "sackDropTableId": "drop_village_basic",
+      "destroyDropTableId": "drop_village_basic"
+    },
+    {
+      "id": "castle_1",
+      "nameKey": "location.castle1",
+      "x": 900,
+      "y": 700,
+      "type": "Castle",
+      "relation": "Hostile",
+      "captureDropTableId": "drop_castle_basic",
+      "sackDropTableId": "drop_castle_basic",
+      "destroyDropTableId": "drop_castle_basic"
+    },
+    {
+      "id": "village_3",
+      "nameKey": "location.village3",
+      "x": 1150,
+      "y": 850,
+      "type": "Village",
+      "relation": "Neutral",
+      "captureDropTableId": "drop_village_basic_capture",
+      "sackDropTableId": "drop_village_basic_sack",
+      "destroyDropTableId": "drop_village_basic_destroy"
+    },
+    {
+      "id": "village_4",
+      "nameKey": "location.village4",
+      "x": 1400,
+      "y": 1000,
+      "type": "Village",
+      "relation": "Friendly",
+      "captureDropTableId": "drop_village_basic_capture",
+      "sackDropTableId": "drop_village_basic_sack",
+      "destroyDropTableId": "drop_village_basic_destroy"
+    },
+    {
+      "id": "castle_2",
+      "nameKey": "location.castle2",
+      "x": 1650,
+      "y": 1150,
+      "type": "Castle",
+      "relation": "Hostile",
+      "captureDropTableId": "drop_castle_basic_capture",
+      "sackDropTableId": "drop_castle_basic_sack",
+      "destroyDropTableId": "drop_castle_basic_destroy"
+    },
+    {
+      "id": "mill_1",
+      "nameKey": "location.mill1",
+      "x": 1900,
+      "y": 1300,
+      "type": "Mill",
+      "relation": "Neutral",
+      "captureDropTableId": "drop_mill_basic_capture",
+      "sackDropTableId": "drop_mill_basic_sack",
+      "destroyDropTableId": "drop_mill_basic_destroy"
+    },
+    {
+      "id": "temple_1",
+      "nameKey": "location.temple1",
+      "x": 2150,
+      "y": 1450,
+      "type": "Temple",
+      "relation": "Neutral",
+      "captureDropTableId": "drop_temple_basic_capture",
+      "sackDropTableId": "drop_temple_basic_sack",
+      "destroyDropTableId": "drop_temple_basic_destroy"
+    },
+    {
+      "id": "ruins_1",
+      "nameKey": "location.ruins1",
+      "x": 2400,
+      "y": 1600,
+      "type": "Ruins",
+      "relation": "Neutral",
+      "captureDropTableId": "drop_ruins_basic_capture",
+      "sackDropTableId": "drop_ruins_basic_sack",
+      "destroyDropTableId": "drop_ruins_basic_destroy"
+    }
+  ],
+  "battles": [
+    {
+      "id": "battle_1",
+      "nameKey": "battle.field1",
+      "width": 20,
+      "height": 8,
+      "maxCardsPerRound": 3,
+      "playerAreaX": 0,
+      "playerAreaY": 0,
+      "playerAreaWidth": 5,
+      "playerAreaHeight": 8,
+      "enemyAreaX": 15,
+      "enemyAreaY": 0,
+      "enemyAreaWidth": 5,
+      "enemyAreaHeight": 8,
+      "enemyTotalPower": 100,
+      "enemyFormationCount": 3,
+      "enemyMaxPowerDiff": 10,
+      "enemyMinSinglePower": 5
+    },
+    {
+      "id": "battle_2",
+      "nameKey": "battle.field2",
+      "width": 24,
+      "height": 10,
+      "maxCardsPerRound": 4,
+      "playerAreaX": 0,
+      "playerAreaY": 0,
+      "playerAreaWidth": 6,
+      "playerAreaHeight": 10,
+      "enemyAreaX": 18,
+      "enemyAreaY": 0,
+      "enemyAreaWidth": 6,
+      "enemyAreaHeight": 10,
+      "enemyTotalPower": 150,
+      "enemyFormationCount": 4,
+      "enemyMaxPowerDiff": 15,
+      "enemyMinSinglePower": 8
+    },
+    {
+      "id": "battle_3",
+      "nameKey": "battle.field3",
+      "width": 16,
+      "height": 12,
+      "maxCardsPerRound": 2,
+      "playerAreaX": 0,
+      "playerAreaY": 0,
+      "playerAreaWidth": 4,
+      "playerAreaHeight": 12,
+      "enemyAreaX": 12,
+      "enemyAreaY": 0,
+      "enemyAreaWidth": 4,
+      "enemyAreaHeight": 12,
+      "enemyTotalPower": 80,
+      "enemyFormationCount": 2,
+      "enemyMaxPowerDiff": 8,
+      "enemyMinSinglePower": 6
+    }
+  ],
+  "formations": [
+    {
+      "id": "formation_line",
+      "nameKey": "formation.line",
+      "shape": "1100",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_square",
+      "nameKey": "formation.square",
+      "shape": "1111",
+      "canRotate": false,
+      "canMirror": false
+    },
+    {
+      "id": "formation_corner",
+      "nameKey": "formation.corner",
+      "shape": "1101",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_dot",
+      "nameKey": "formation.dot",
+      "shape": "1000",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_line_3x3",
+      "nameKey": "formation.line3x3",
+      "shape": "111000000",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_square_3x3",
+      "nameKey": "formation.square3x3",
+      "shape": "110110000",
+      "canRotate": false,
+      "canMirror": false
+    },
+    {
+      "id": "formation_t_shape",
+      "nameKey": "formation.tShape",
+      "shape": "010111000",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_l_shape",
+      "nameKey": "formation.lShape",
+      "shape": "100110000",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_cavalry_line",
+      "nameKey": "formation.cavalryLine",
+      "shape": "11",
+      "canRotate": false,
+      "canMirror": false
+    },
+    {
+      "id": "formation_l_reverse",
+      "nameKey": "formation.lReverse",
+      "shape": "001110000",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_s_shape",
+      "nameKey": "formation.sShape",
+      "shape": "011110000",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_z_shape",
+      "nameKey": "formation.zShape",
+      "shape": "110011000",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_cross",
+      "nameKey": "formation.cross",
+      "shape": "010111010",
+      "canRotate": false,
+      "canMirror": false
+    },
+    {
+      "id": "formation_diagonal",
+      "nameKey": "formation.diagonal",
+      "shape": "100010001",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_arrow",
+      "nameKey": "formation.arrow",
+      "shape": "010111000",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_wall",
+      "nameKey": "formation.wall",
+      "shape": "111111000",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_stairs",
+      "nameKey": "formation.stairs",
+      "shape": "100110011",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_pyramid",
+      "nameKey": "formation.pyramid",
+      "shape": "010111111",
+      "canRotate": false,
+      "canMirror": false
+    },
+    {
+      "id": "formation_ring",
+      "nameKey": "formation.ring",
+      "shape": "111101111",
+      "canRotate": false,
+      "canMirror": false
+    },
+    {
+      "id": "formation_plus",
+      "nameKey": "formation.plus",
+      "shape": "010111010",
+      "canRotate": false,
+      "canMirror": false
+    },
+    {
+      "id": "formation_hook",
+      "nameKey": "formation.hook",
+      "shape": "110010001",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_snake",
+      "nameKey": "formation.snake",
+      "shape": "110001100",
+      "canRotate": true,
+      "canMirror": false
+    },
+    {
+      "id": "formation_cavalry_single",
+      "nameKey": "formation.cavalrySingle",
+      "shape": "10",
+      "canRotate": false,
+      "canMirror": false
+    },
+    {
+      "id": "formation_cavalry_double",
+      "nameKey": "formation.cavalryDouble",
+      "shape": "1100",
+      "canRotate": true,
+      "canMirror": false
+    }
+  ],
+  "units": [
+    {
+      "id": "unit_swordsman",
+      "nameKey": "unit.swordsman",
+      "attack": 12,
+      "hp": 50,
+      "speed": 1,
+      "race": "human",
+      "type": "swordsman"
+    },
+    {
+      "id": "unit_archer",
+      "nameKey": "unit.archer",
+      "attack": 9,
+      "hp": 40,
+      "speed": 1.1,
+      "race": "human",
+      "type": "archer"
+    },
+    {
+      "id": "unit_cavalry",
+      "nameKey": "unit.cavalry",
+      "attack": 15,
+      "hp": 60,
+      "speed": 1.3,
+      "race": "human",
+      "type": "cavalry"
+    },
+    {
+      "id": "unit_mage",
+      "nameKey": "unit.mage",
+      "attack": 25,
+      "hp": 30,
+      "speed": 0.9,
+      "race": "human",
+      "type": "mage"
+    },
+    {
+      "id": "unit_pikeman",
+      "nameKey": "unit.pikeman",
+      "attack": 14,
+      "hp": 55,
+      "speed": 1,
+      "race": "human",
+      "type": "pikeman"
+    },
+    {
+      "id": "unit_crossbowman",
+      "nameKey": "unit.crossbowman",
+      "attack": 18,
+      "hp": 45,
+      "speed": 0.8,
+      "race": "human",
+      "type": "crossbowman"
+    },
+    {
+      "id": "unit_knight",
+      "nameKey": "unit.knight",
+      "attack": 22,
+      "hp": 80,
+      "speed": 1.2,
+      "race": "human",
+      "type": "knight"
+    },
+    {
+      "id": "unit_guard",
+      "nameKey": "unit.guard",
+      "attack": 12,
+      "hp": 70,
+      "speed": 0.9,
+      "race": "human",
+      "type": "guard"
+    },
+    {
+      "id": "unit_scout",
+      "nameKey": "unit.scout",
+      "attack": 8,
+      "hp": 35,
+      "speed": 1.4,
+      "race": "human",
+      "type": "scout"
+    },
+    {
+      "id": "unit_berserker",
+      "nameKey": "unit.berserker",
+      "attack": 28,
+      "hp": 40,
+      "speed": 1.1,
+      "race": "human",
+      "type": "berserker"
+    },
+    {
+      "id": "unit_priest",
+      "nameKey": "unit.priest",
+      "attack": 16,
+      "hp": 50,
+      "speed": 1,
+      "race": "human",
+      "type": "priest"
+    },
+    {
+      "id": "unit_elf_archer",
+      "nameKey": "unit.elfArcher",
+      "attack": 20,
+      "hp": 45,
+      "speed": 1.2,
+      "race": "elf",
+      "type": "archer"
+    },
+    {
+      "id": "unit_elf_ranger",
+      "nameKey": "unit.elfRanger",
+      "attack": 24,
+      "hp": 50,
+      "speed": 1.3,
+      "race": "elf",
+      "type": "ranger"
+    },
+    {
+      "id": "unit_elf_druid",
+      "nameKey": "unit.elfDruid",
+      "attack": 22,
+      "hp": 55,
+      "speed": 1.1,
+      "race": "elf",
+      "type": "druid"
+    },
+    {
+      "id": "unit_elf_unicorn",
+      "nameKey": "unit.elfUnicorn",
+      "attack": 26,
+      "hp": 65,
+      "speed": 1.4,
+      "race": "elf",
+      "type": "unicorn"
+    },
+    {
+      "id": "unit_orc_warrior",
+      "nameKey": "unit.orcWarrior",
+      "attack": 18,
+      "hp": 65,
+      "speed": 1,
+      "race": "orc",
+      "type": "warrior"
+    },
+    {
+      "id": "unit_orc_shaman",
+      "nameKey": "unit.orcShaman",
+      "attack": 20,
+      "hp": 55,
+      "speed": 0.9,
+      "race": "orc",
+      "type": "shaman"
+    },
+    {
+      "id": "unit_orc_wolf_rider",
+      "nameKey": "unit.orcWolfRider",
+      "attack": 21,
+      "hp": 60,
+      "speed": 1.3,
+      "race": "orc",
+      "type": "wolfRider"
+    },
+    {
+      "id": "unit_orc_berserker",
+      "nameKey": "unit.orcBerserker",
+      "attack": 25,
+      "hp": 50,
+      "speed": 1.1,
+      "race": "orc",
+      "type": "berserker"
+    },
+    {
+      "id": "unit_skeleton",
+      "nameKey": "unit.skeleton",
+      "attack": 12,
+      "hp": 40,
+      "speed": 1,
+      "race": "undead",
+      "type": "skeleton"
+    },
+    {
+      "id": "unit_zombie",
+      "nameKey": "unit.zombie",
+      "attack": 15,
+      "hp": 60,
+      "speed": 0.7,
+      "race": "undead",
+      "type": "zombie"
+    },
+    {
+      "id": "unit_wraith",
+      "nameKey": "unit.wraith",
+      "attack": 22,
+      "hp": 45,
+      "speed": 1.2,
+      "race": "undead",
+      "type": "wraith"
+    },
+    {
+      "id": "unit_lich",
+      "nameKey": "unit.lich",
+      "attack": 30,
+      "hp": 70,
+      "speed": 0.8,
+      "race": "undead",
+      "type": "lich"
+    },
+    {
+      "id": "unit_dragon",
+      "nameKey": "unit.dragon",
+      "attack": 45,
+      "hp": 150,
+      "speed": 1.5,
+      "race": "dragon",
+      "type": "dragon"
+    },
+    {
+      "id": "unit_giant",
+      "nameKey": "unit.giant",
+      "attack": 35,
+      "hp": 120,
+      "speed": 0.6,
+      "race": "giant",
+      "type": "giant"
+    },
+    {
+      "id": "unit_dwarf",
+      "nameKey": "unit.dwarf",
+      "attack": 16,
+      "hp": 70,
+      "speed": 0.8,
+      "race": "dwarf",
+      "type": "dwarf"
+    },
+    {
+      "id": "unit_dwarf_engineer",
+      "nameKey": "unit.dwarfEngineer",
+      "attack": 18,
+      "hp": 65,
+      "speed": 0.9,
+      "race": "dwarf",
+      "type": "engineer"
+    }
+  ],
+  "cards": [
+    {
+      "id": "card_swordsman_line",
+      "nameKey": "card.swordsmanLine",
+      "formationId": "formation_line",
+      "unitId": "unit_swordsman"
+    },
+    {
+      "id": "card_archer_square",
+      "nameKey": "card.archerSquare",
+      "formationId": "formation_square",
+      "unitId": "unit_archer"
+    },
+    {
+      "id": "card_cavalry_line",
+      "nameKey": "card.cavalryLine",
+      "formationId": "formation_cavalry_line",
+      "unitId": "unit_cavalry"
+    },
+    {
+      "id": "card_mage_t_shape",
+      "nameKey": "card.mageTShape",
+      "formationId": "formation_t_shape",
+      "unitId": "unit_mage"
+    },
+    {
+      "id": "card_knight_square",
+      "nameKey": "card.knightSquare",
+      "formationId": "formation_square_3x3",
+      "unitId": "unit_knight"
+    },
+    {
+      "id": "card_elf_archer_line",
+      "nameKey": "card.elfArcherLine",
+      "formationId": "formation_line_3x3",
+      "unitId": "unit_elf_archer"
+    },
+    {
+      "id": "card_orc_warrior_l_shape",
+      "nameKey": "card.orcWarriorLShape",
+      "formationId": "formation_l_shape",
+      "unitId": "unit_orc_warrior"
+    },
+    {
+      "id": "card_skeleton_dot",
+      "nameKey": "card.skeletonDot",
+      "formationId": "formation_dot",
+      "unitId": "unit_skeleton"
+    },
+    {
+      "id": "card_dragon_cross",
+      "nameKey": "card.dragonCross",
+      "formationId": "formation_cross",
+      "unitId": "unit_dragon"
+    },
+    {
+      "id": "card_giant_pyramid",
+      "nameKey": "card.giantPyramid",
+      "formationId": "formation_pyramid",
+      "unitId": "unit_giant"
+    },
+    {
+      "id": "card_dwarf_wall",
+      "nameKey": "card.dwarfWall",
+      "formationId": "formation_wall",
+      "unitId": "unit_dwarf"
+    },
+    {
+      "id": "card_priest_ring",
+      "nameKey": "card.priestRing",
+      "formationId": "formation_ring",
+      "unitId": "unit_priest"
+    },
+    {
+      "id": "card_berserker_snake",
+      "nameKey": "card.berserkerSnake",
+      "formationId": "formation_snake",
+      "unitId": "unit_berserker"
+    },
+    {
+      "id": "card_scout_hook",
+      "nameKey": "card.scoutHook",
+      "formationId": "formation_hook",
+      "unitId": "unit_scout"
+    }
+  ],
+  "globalSkills": [
+    {
+      "id": "skill_capture_boost",
+      "nameKey": "skill.captureBoost",
+      "targetType": "all",
+      "effectType": "power_boost",
+      "effectValue": 5,
+      "captureRateBoost": 0.1
+    },
+    {
+      "id": "skill_attack_boost",
+      "nameKey": "skill.attackBoost",
+      "targetType": "all",
+      "effectType": "attack_boost",
+      "effectValue": 3,
+      "captureRateBoost": 0
+    },
+    {
+      "id": "skill_defense_boost",
+      "nameKey": "skill.defenseBoost",
+      "targetType": "all",
+      "effectType": "defense_boost",
+      "effectValue": 2,
+      "captureRateBoost": 0
+    },
+    {
+      "id": "skill_speed_boost",
+      "nameKey": "skill.speedBoost",
+      "targetType": "all",
+      "effectType": "speed_boost",
+      "effectValue": 0.1,
+      "captureRateBoost": 0
+    },
+    {
+      "id": "skill_critical_strike",
+      "nameKey": "skill.criticalStrike",
+      "targetType": "all",
+      "effectType": "critical_strike",
+      "effectValue": 0.15,
+      "captureRateBoost": 0
+    },
+    {
+      "id": "skill_healing",
+      "nameKey": "skill.healing",
+      "targetType": "all",
+      "effectType": "healing",
+      "effectValue": 10,
+      "captureRateBoost": 0
+    }
+  ],
+  "dropTables": {
+    "drop_village_basic": [
+      {
+        "itemId": "gold",
+        "min": 10,
+        "max": 30
+      },
+      {
+        "itemId": "wood",
+        "min": 1,
+        "max": 3
+      }
+    ]
+  },
+  "production": [
+    {
+      "locationId": "village_1",
+      "resource": "Wood",
+      "perMinute": 1,
+      "maxStorage": 100,
+      "activeWhenOwned": true
+    }
+  ],
+  "patrols": [
+    {
+      "id": "patrol_castle_1_unit_swordsman",
+      "locationId": "castle_1",
+      "unitId": "unit_swordsman",
+      "count": 3,
+      "maxAlive": 10,
+      "spawnCdSec": 20,
+      "spawnRadius": 350,
+      "aggroRadius": 200,
+      "leashRadius": 1
+    },
+    {
+      "id": "patrol_castle_1_unit_archer",
+      "locationId": "castle_1",
+      "unitId": "unit_archer",
+      "count": 3,
+      "maxAlive": 10,
+      "spawnCdSec": 20,
+      "spawnRadius": 350,
+      "aggroRadius": 200,
+      "leashRadius": 1
+    }
+  ]
+}
