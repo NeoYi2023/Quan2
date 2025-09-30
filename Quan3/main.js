@@ -120,6 +120,7 @@
   let draggingRotation = 0; // 0/1/2/3
   let draggingGrid = null; // {x,y}
 
+  let startBattleBtn = null;
   function init() {
     canvas = document.getElementById('game');
     ctx = canvas.getContext('2d');
@@ -288,6 +289,33 @@
     loadGame();
     // 尝试加载配置（占位，如不存在则忽略）
     tryLoadConfigs();
+
+    // 战斗开始按钮（DOM 叠加）
+    startBattleBtn = document.createElement('button');
+    startBattleBtn.id = 'btn-start-battle';
+    startBattleBtn.textContent = '开始战斗';
+    Object.assign(startBattleBtn.style, {
+      position: 'fixed',
+      right: '20px',
+      bottom: '140px',
+      padding: '8px 12px',
+      background: '#22c55e',
+      color: '#fff',
+      border: 'none',
+      borderRadius: '6px',
+      fontFamily: 'system-ui, Arial',
+      fontSize: '14px',
+      cursor: 'pointer',
+      zIndex: '9999',
+      display: 'none',
+      boxShadow: '0 2px 6px rgba(0,0,0,0.3)'
+    });
+    startBattleBtn.addEventListener('click', () => {
+      if (state.mode === Mode.BATTLE && battleState.battlefield && battleState.phase === 'PLACEMENT') {
+        startBattleRound();
+      }
+    });
+    document.body.appendChild(startBattleBtn);
   }
 
   function loop(now) {
@@ -550,6 +578,12 @@
         ctx.fillText(`结果：${state.battle.result === 'win' ? '胜利' : '失败'}（Enter 返回）`, width / 2 - 160, height / 2 + 70);
       }
     }
+
+    // 更新“开始战斗”按钮可见性
+    if (startBattleBtn) {
+      const show = state.mode === Mode.BATTLE && battleState.battlefield && battleState.phase === 'PLACEMENT';
+      startBattleBtn.style.display = show ? 'block' : 'none';
+    }
   }
 
   function renderBattlefield() {
@@ -677,11 +711,21 @@
           ctx.fillRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
           ctx.strokeRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
           
-          // 绘制战斗力
+          // 血条
+          ctx.fillStyle = 'rgba(0,0,0,0.5)';
+          ctx.fillRect(x + 3, y + 3, cellSize - 6, 6);
+          const hpRatio = Math.max(0, Math.min(1, (card.hp || 0) / (card.maxHp || 1)));
+          ctx.fillStyle = '#67e8f9';
+          ctx.fillRect(x + 3, y + 3, (cellSize - 6) * hpRatio, 6);
+          ctx.strokeStyle = '#e5e7eb';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 3, y + 3, cellSize - 6, 6);
+          
+          // 战力数值
           ctx.fillStyle = '#fff';
           ctx.font = '12px system-ui, Arial';
           ctx.textAlign = 'center';
-          ctx.fillText(card.power.toString(), x + cellSize / 2, y + cellSize / 2 + 4);
+          ctx.fillText(Math.round(card.power).toString(), x + cellSize / 2, y + cellSize - 6);
           ctx.fillStyle = color;
         }
       }
@@ -690,12 +734,28 @@
 
   function renderBattleUI() {
     const { width, height } = canvas;
-    // 绘制手牌区域
+    // 顶部信息区（统一在左上角，避免重叠）
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(10, 10, 280, 74);
+    ctx.fillStyle = '#e6e8f2';
+    ctx.font = '14px system-ui, Arial';
+    ctx.textAlign = 'left';
+    ctx.fillText(`第 ${battleState.currentRound} 轮`, 20, 30);
+    ctx.fillText(`阶段: ${battleState.phase}`, 20, 50);
+    if (battleState.phase === 'PLACEMENT') {
+      const limit = 5;
+      const used = battleState.playerPlacedThisRound || 0;
+      ctx.fillText(`布置：${used}/${limit}（拖拽放置，R旋转）`, 20, 70);
+    } else if (battleState.phase === 'BATTLE') {
+      ctx.fillText('战斗中…', 20, 70);
+    }
+    ctx.restore();
+
+    // 底部手牌栏
     const handY = height - 120;
     ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
     ctx.fillRect(0, handY, width, 120);
-    
-    // 绘制手牌
     ctx.fillStyle = '#fff';
     ctx.font = '14px system-ui, Arial';
     ctx.textAlign = 'left';
@@ -757,18 +817,7 @@
       ctx.fillText(card.formationId || 'Unknown', cardX + 35, cardY + 76);
     });
     
-    // 绘制战斗信息
-    ctx.fillStyle = '#fff';
-    ctx.font = '16px system-ui, Arial';
-    ctx.textAlign = 'right';
-    ctx.fillText(`第 ${battleState.currentRound} 轮`, width - 20, 30);
-    ctx.fillText(`阶段: ${battleState.phase}`, width - 20, 50);
-    
-    if (battleState.phase === 'PLACEMENT') {
-      ctx.fillText('按空格键开始战斗 | 点击卡牌选中 | 点击战场放置 | R旋转', width - 20, 70);
-    } else if (battleState.phase === 'BATTLE') {
-      ctx.fillText('战斗中...', width - 20, 70);
-    }
+    // 右上角去除重叠信息，改在左上角统一显示
   }
 
   // 屏幕坐标 -> 战场网格坐标
@@ -901,9 +950,11 @@
   function startBattle(location) {
     // 使用新的战斗系统
     if (initBattle('battle_1')) {
+      hidePopup();
       state.battle.pendingLocation = location;
     } else {
       // 回退到简化战斗
+      hidePopup();
       state.mode = Mode.BATTLE;
       state.battle.active = true;
       state.battle.startedAt = performance.now();
@@ -1000,6 +1051,14 @@
 
   function placeCardOnField(cardId, x, y, rotation = 0) {
     // 将手牌放置到战场上
+    // 放置上限：每轮最多 5 张
+    if (battleState && battleState.phase === 'PLACEMENT') {
+      const limit = 5;
+      if ((battleState.playerPlacedThisRound || 0) >= limit) {
+        pushMessage(`本轮放置已达上限（${limit}）`);
+        return false;
+      }
+    }
     const cardIndex = battleState.playerHand.findIndex(card => card.id === cardId);
     if (cardIndex === -1) return false;
     
@@ -1022,10 +1081,17 @@
       rotation: rotation,
       power: unit.attack || 10, // 基础战斗力
       maxPower: unit.attack || 10, // 最大战斗力（用于计算加成）
+      atk: Number(unit.attack || 10),
+      hp: Number(unit.hp || 40),
+      maxHp: Number(unit.hp || 40),
+      moveAccumSec: 0,
     };
     
     battleState.playerField.push(fieldCard);
     battleState.playerHand.splice(cardIndex, 1);
+    if (battleState && battleState.phase === 'PLACEMENT') {
+      battleState.playerPlacedThisRound = (battleState.playerPlacedThisRound || 0) + 1;
+    }
     
     return true;
   }
@@ -1253,26 +1319,46 @@
       return;
     }
     
-    // 移动玩家单位（向右）
-    battleState.playerField.forEach(card => {
-      const positions = getCardPositions(card);
-      positions.forEach(pos => {
-        pos.x += 1; // 每回合向右移动1格
-      });
-      card.x += 1;
-    });
+    // 先进行战斗（相邻伤害），再推进
+    resolveCombat(dt);
+
+    // 推进：每秒移动1格；若前方紧邻是敌人则暂停推进
+    function tryAdvance(card, dir) {
+      if (!card) return;
+      card.moveAccumSec = (card.moveAccumSec || 0) + dt;
+      if (card.moveAccumSec < 1.0) return; // 1秒一格
+      // 前方是否有敌人占据？若有则不移动
+      const shape = getRotatedShape(card.formation.shape, card.rotation);
+      const edgeCells = [];
+      for (let dy = 0; dy < shape.length; dy++) {
+        for (let dx = 0; dx < shape[dy].length; dx++) {
+          if (shape[dy][dx] !== 1) continue;
+          // 取最前沿的格（朝向 dir）
+          const gx = card.x + dx;
+          const gy = card.y + dy;
+          edgeCells.push({ x: gx, y: gy });
+        }
+      }
+      // 检测紧邻前方是否有敌格
+      const nextHasEnemy = edgeCells.some(c => isEnemyAt(c.x + dir, c.y, card.isEnemy === true ? 'enemy' : 'player'));
+      if (!nextHasEnemy) {
+        card.x += dir;
+        card.moveAccumSec = 0;
+      }
+    }
     
-    // 移动敌人单位（向左）
-    battleState.enemyField.forEach(card => {
-      const positions = getCardPositions(card);
-      positions.forEach(pos => {
-        pos.x -= 1; // 每回合向左移动1格
-      });
-      card.x -= 1;
-    });
+    function isEnemyAt(x, y, side) {
+      const field = side === 'player' ? battleState.enemyField : battleState.playerField;
+      for (const e of field) {
+        const pos = getCardPositions(e);
+        if (pos.some(p => p.x === x && p.y === y)) return true;
+      }
+      return false;
+    }
     
-    // 检查战斗
-    resolveCombat();
+    battleState.playerField.forEach(card => tryAdvance(card, +1));
+    battleState.enemyField.forEach(card => tryAdvance(card, -1));
+    
   }
 
   function checkVictoryConditions() {
@@ -1312,91 +1398,61 @@
   }
 
   function resolveCombat() {
-    // 解决战斗：相邻单位互相攻击
+    // 解决战斗：相邻敌对格基于 atk 对 hp 造成伤害（同时结算）
     const battlefield = battleState.battlefield;
     if (!battlefield) return;
+    const tick = 0.2; // 每帧等效时间（秒）
     
-    // 创建战斗网格
-    const combatGrid = Array(battlefield.height).fill().map(() => Array(battlefield.width).fill(null));
-    
-    // 填充玩家单位
-    battleState.playerField.forEach(card => {
-      const positions = getCardPositions(card);
-      positions.forEach(pos => {
-        if (pos.x >= 0 && pos.x < battlefield.width && pos.y >= 0 && pos.y < battlefield.height) {
-          combatGrid[pos.y][pos.x] = { card, side: 'player', power: card.power };
-        }
+    // 构建占用网格（只保留首个占据者）
+    const grid = Array(battlefield.height).fill().map(() => Array(battlefield.width).fill(null));
+    function fill(field, side) {
+      field.forEach(card => {
+        const posList = getCardPositions(card);
+        posList.forEach(pos => {
+          if (pos.x >= 0 && pos.x < battlefield.width && pos.y >= 0 && pos.y < battlefield.height) {
+            if (!grid[pos.y][pos.x]) grid[pos.y][pos.x] = { card, side };
+          }
+        });
       });
-    });
+    }
+    fill(battleState.playerField, 'player');
+    fill(battleState.enemyField, 'enemy');
     
-    // 填充敌人单位
-    battleState.enemyField.forEach(card => {
-      const positions = getCardPositions(card);
-      positions.forEach(pos => {
-        if (pos.x >= 0 && pos.x < battlefield.width && pos.y >= 0 && pos.y < battlefield.height) {
-          combatGrid[pos.y][pos.x] = { card, side: 'enemy', power: card.power };
-        }
-      });
-    });
-    
-    // 检查4向相邻的战斗
-    const battles = [];
+    // 统计伤害（避免顺序影响）
+    const pending = new Map(); // id -> damage
+    function addDmg(card, dmg) {
+      if (!card) return;
+      pending.set(card.id, (pending.get(card.id) || 0) + dmg);
+    }
+    // 只检查右、下两个方向，避免重复
+    const dirs = [[1, 0], [0, 1]];
     for (let y = 0; y < battlefield.height; y++) {
       for (let x = 0; x < battlefield.width; x++) {
-        const unit = combatGrid[y][x];
-        if (!unit) continue;
-        
-        // 检查4向相邻
-        const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-        for (const [dx, dy] of directions) {
-          const checkX = x + dx;
-          const checkY = y + dy;
-          
-          if (checkX >= 0 && checkX < battlefield.width && 
-              checkY >= 0 && checkY < battlefield.height) {
-            const adjacentUnit = combatGrid[checkY][checkX];
-            
-            if (adjacentUnit && adjacentUnit.side !== unit.side) {
-              // 发现战斗
-              battles.push({
-                unit1: unit,
-                unit2: adjacentUnit,
-                pos1: { x, y },
-                pos2: { x: checkX, y: checkY }
-              });
-            }
-          }
+        const a = grid[y][x];
+        if (!a) continue;
+        for (const [dx, dy] of dirs) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= battlefield.width || ny >= battlefield.height) continue;
+          const b = grid[ny][nx];
+          if (!b || a.side === b.side) continue;
+          // 相邻敌对：互相伤害
+          addDmg(a.card, (b.card.atk || 10) * tick);
+          addDmg(b.card, (a.card.atk || 10) * tick);
         }
       }
     }
     
-    // 执行战斗
-    battles.forEach(battle => {
-      const { unit1, unit2 } = battle;
-      
-      // 同时扣减战斗力
-      const damage1 = unit2.power;
-      const damage2 = unit1.power;
-      
-      unit1.power = Math.max(0, unit1.power - damage1);
-      unit2.power = Math.max(0, unit2.power - damage2);
-      
-      // 更新卡牌战斗力
-      unit1.card.power = unit1.power;
-      unit2.card.power = unit2.power;
-      
-      // 如果战斗力为0，标记为死亡
-      if (unit1.power === 0) {
-        unit1.card.dead = true;
+    // 应用伤害与清理死亡
+    function apply(field) {
+      for (let i = field.length - 1; i >= 0; i--) {
+        const c = field[i];
+        const dmg = pending.get(c.id) || 0;
+        if (dmg > 0) c.hp = Math.max(0, (c.hp || 0) - dmg);
+        if ((c.hp || 0) <= 0) field.splice(i, 1);
       }
-      if (unit2.power === 0) {
-        unit2.card.dead = true;
-      }
-    });
-    
-    // 移除死亡的单位
-    battleState.playerField = battleState.playerField.filter(card => !card.dead);
-    battleState.enemyField = battleState.enemyField.filter(card => !card.dead);
+    }
+    apply(battleState.playerField);
+    apply(battleState.enemyField);
   }
 
   function endBattleRound() {
@@ -1457,6 +1513,7 @@
     battleState.currentRound++;
     battleState.phase = 'PLACEMENT';
     battleState.battleResult = null;
+    battleState.playerPlacedThisRound = 0;
     
     // 补牌
     const needCards = 8 - battleState.playerHand.length;
@@ -1622,7 +1679,11 @@
       rotation: 0,
       power: power,
       maxPower: power,
-      isEnemy: true
+      atk: Number(unit.attack || 10),
+      hp: Number(unit.hp || 40),
+      maxHp: Number(unit.hp || 40),
+      isEnemy: true,
+      moveAccumSec: 0
     };
   }
 
@@ -1636,6 +1697,9 @@
       return false;
     }
     
+    // 关闭可能打开的地点交互弹窗
+    hidePopup();
+
     battleState.battlefield = battlefield;
     battleState.currentRound = 1;
     battleState.phase = 'PLACEMENT';
@@ -1643,6 +1707,7 @@
     battleState.playerField = [];
     battleState.enemyField = [];
     battleState.prisoners = [];
+    battleState.playerPlacedThisRound = 0; // 本轮已放置数量
     
     // 初始化玩家牌库
     initPlayerDeck();
@@ -2770,6 +2835,7 @@
   // 由巡逻触发战斗
   function triggerBattleFromPatrol(patrol) {
     if (state.mode !== Mode.MAP) return;
+    hidePopup();
     const location = world.locations.find(loc => loc.id === patrol.locationId) || null;
     pushMessage('遭遇巡逻队，进入战斗');
     startBattle(location || { id: patrol.locationId, name: '巡逻遭遇战', type: 'Patrol', relation: 'Hostile' });
