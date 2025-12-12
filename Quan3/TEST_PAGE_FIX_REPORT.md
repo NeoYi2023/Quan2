@@ -149,3 +149,6 @@ start location-test-standalone.html
 
 现在两个测试页面都应该能正常显示所有地点的坐标信息！
 
+
+
+

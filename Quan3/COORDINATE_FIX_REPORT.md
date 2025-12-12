@@ -187,3 +187,6 @@ start location-coordinate-test.html
 3. 检查浏览器控制台输出
 4. 尝试使用本地服务器运行游戏
 
+
+
+
